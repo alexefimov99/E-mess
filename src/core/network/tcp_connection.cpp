@@ -1,4 +1,4 @@
-#include "networkconnection.h"
+#include "tcp_connection.h"
 
 #include "../../utils/logger.h"
 
