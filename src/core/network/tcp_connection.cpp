@@ -16,9 +16,15 @@ void TcpConnection::Observer::onConnectionClosed(
 
 TcpConnection::TcpConnection(boost::asio::ip::tcp::socket&& socket,
                              Observer& observer, int id)
-    : m_socket{std::move(socket)}, m_readBuffer{}, m_writeBuffer{},
-    m_writeBufferMutex{}, m_observer{observer}, m_isReading{false},
-    m_isWritting{false}, m_id{id} {}
+    : m_socket{std::move(socket)}
+    , m_read_buffer{}
+    , m_write_buffer{}
+    , m_write_buffer_mutex{}
+    , m_observer{observer}
+    , m_is_reading{false}
+    , m_is_writting{false}
+    , m_id{id}
+    , m_log(Logger::getInstance()) {}
 
 std::shared_ptr<TcpConnection>
 TcpConnection::create(boost::asio::ip::tcp::socket&& socket, Observer& observer,
@@ -28,16 +34,16 @@ TcpConnection::create(boost::asio::ip::tcp::socket&& socket, Observer& observer,
 }
 
 void TcpConnection::startReading() {
-    if (!m_isReading) {
+    if (!m_is_reading) {
         doRead();
     }
 }
 
 void TcpConnection::send(const char* data, size_t size) {
-    std::lock_guard<std::mutex> guard{m_writeBufferMutex};
-    std::ostream bufferStream{&m_writeBuffer};
+    std::lock_guard<std::mutex> guard{m_write_buffer_mutex};
+    std::ostream bufferStream{&m_write_buffer};
     bufferStream.write(data, size);
-    if (!m_isWritting) {
+    if (!m_is_writting) {
         doWrite();
     }
 }
@@ -55,8 +61,8 @@ void TcpConnection::close() {
 }
 
 void TcpConnection::doRead() {
-    m_isReading = true;
-    auto buffers{m_readBuffer.prepare(f_readBufferSize)};
+    m_is_reading = true;
+    auto buffers{m_read_buffer.prepare(f_readBufferSize)};
     auto self{shared_from_this()};
     m_socket.async_read_some(buffers, [this, self](const auto& error,
                                                    auto bytesTransferred) {
@@ -64,29 +70,29 @@ void TcpConnection::doRead() {
             m_log->error("TcpConnection::doRead() error: ", error.message());
             return close();
         }
-        m_readBuffer.commit(bytesTransferred);
+        m_read_buffer.commit(bytesTransferred);
         m_observer.onReceived(m_id,
-                              static_cast<const char*>(m_readBuffer.data().data()),
+                              static_cast<const char*>(m_read_buffer.data().data()),
                               bytesTransferred);
-        m_readBuffer.consume(bytesTransferred);
+        m_read_buffer.consume(bytesTransferred);
         doRead();
     });
 }
 
 void TcpConnection::doWrite() {
-    m_isWritting = true;
+    m_is_writting = true;
     auto self{shared_from_this()};
-    m_socket.async_write_some(m_writeBuffer.data(), [this, self](
+    m_socket.async_write_some(m_write_buffer.data(), [this, self](
                                                         const auto& error,
                                                         auto bytesTransferred) {
         if (error) {
             m_log->error("TcpConnection::doWrite() error: ", error.message());
             return close();
         }
-        std::lock_guard<std::mutex> guard{m_writeBufferMutex};
-        m_writeBuffer.consume(bytesTransferred);
-        if (m_writeBuffer.size() == 0) {
-            m_isWritting = false;
+        std::lock_guard<std::mutex> guard{m_write_buffer_mutex};
+        m_write_buffer.consume(bytesTransferred);
+        if (m_write_buffer.size() == 0) {
+            m_is_writting = false;
             return;
         }
         doWrite();
@@ -100,14 +106,20 @@ void TcpClient::Observer::onReceived([[maybe_unused]] const char* data,
 
 void TcpClient::Observer::onDisconnected() {}
 
-TcpClient::TcpClient(boost::asio::io_context& ioContext, Observer& observer)
-    : m_ioContext{ioContext}, m_connection{}, m_observer{observer} {}
+TcpClient::TcpClient(boost::asio::io_context& io_context, Observer& observer)
+    : m_io_context{io_context}
+    , m_connection{}
+    , m_observer{observer}
+    , m_log(Logger::getInstance()) {
+
+    // ssl::context ctx{ssl::context::tlsv13_client};
+}
 
 void TcpClient::connect(const boost::asio::ip::tcp::endpoint& endpoint) {
     if (m_connection) {
         return;
     }
-    auto socket = std::make_shared<boost::asio::ip::tcp::socket>(m_ioContext);
+    auto socket = std::make_shared<boost::asio::ip::tcp::socket>(m_io_context);
     socket->async_connect(endpoint, [this, socket](const auto& error) {
         if (error) {
             m_log->error("TcpClient::connect() error: ", error.message());
