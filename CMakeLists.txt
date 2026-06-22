@@ -17,7 +17,7 @@ find_package(Qt6 REQUIRED COMPONENTS
 
 cmake_policy(SET CMP0167 NEW)
 
-find_package(Boost 1.89.0 REQUIRED)
+find_package(Boost REQUIRED)
 if(NOT Boost_FOUND)
     message(FATAL_ERROR "Boost not found! Install: sudo apt install libboost-all-dev")
 endif()
