@@ -22,6 +22,8 @@ if(NOT Boost_FOUND)
     message(FATAL_ERROR "Boost not found! Install: sudo apt install libboost-all-dev")
 endif()
 
+find_package(Threads REQUIRED)
+
 find_package(OpenSSL REQUIRED)
 if (NOT OpenSSL_FOUND)
     message(FATAL_ERROR "OpenSSL not found! Install: sudo apt install openssl")
@@ -41,6 +43,8 @@ set(PROJECT_SOURCES
     src/ui/chats/user_message_box.cpp
     src/ui/chats/user_message_box.h
 
+    src/core/network/tcp_client.cpp
+    src/core/network/tcp_client.h
     src/core/network/tcp_connection.cpp
     src/core/network/tcp_connection.h
 
@@ -77,6 +81,7 @@ target_link_libraries(${PROJECT_NAME}_lib PUBLIC
     Qt6::Widgets
     Qt6::Network
     ${Boost_LIBRARIES}
+    Threads::Threads
     OpenSSL::SSL
     OpenSSL::Crypto
 )
