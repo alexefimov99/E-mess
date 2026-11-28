@@ -28,7 +28,6 @@ if (NOT OpenSSL_FOUND)
 endif()
 
 set(PROJECT_SOURCES
-    src/main.cpp
     src/ui/mainwindow/widget.ui
 
     src/ui/mainwindow/widget.cpp
@@ -57,21 +56,28 @@ set(PROJECT_SOURCES
     src/utils/logger.h
 )
 
-qt_add_executable(${PROJECT_NAME}
-    MANUAL_FINALIZATION
-    ${PROJECT_SOURCES}
-)
+add_library(${PROJECT_NAME}_lib STATIC ${PROJECT_SOURCES})
 
-target_include_directories(${PROJECT_NAME} PRIVATE
+target_include_directories(${PROJECT_NAME}_lib PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
     ${Boost_INCLUDE_DIRS}
 )
 
-target_link_libraries(${PROJECT_NAME} PRIVATE
+target_link_libraries(${PROJECT_NAME}_lib PUBLIC
     Qt6::Widgets
     Qt6::Network
     ${Boost_LIBRARIES}
     OpenSSL::SSL
     OpenSSL::Crypto
+)
+
+qt_add_executable(${PROJECT_NAME}
+    MANUAL_FINALIZATION
+    src/main.cpp
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    ${PROJECT_NAME}_lib
 )
 
 option(BUILD_TESTS "Build tests" ON)
@@ -88,19 +94,6 @@ if(BUILD_TESTS)
     FetchContent_MakeAvailable(googletest)
 
     enable_testing()
-
-    add_library(${PROJECT_NAME}_lib STATIC ${PROJECT_SOURCES})
-
-    target_link_libraries(${PROJECT_NAME}_lib PUBLIC
-        Qt6::Widgets
-        Qt6::Network
-        ${Boost_LIBRARIES}
-    )
-
-    target_include_directories(${PROJECT_NAME}_lib PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${Boost_INCLUDE_DIRS}
-    )
 
     set(TEST_SOURCES
         tests/main_tests.cpp
