@@ -114,6 +114,7 @@ if(BUILD_TESTS)
 
     set(TEST_SOURCES
         tests/main_tests.cpp
+        tests/network/tcp_client_tests.cpp
         tests/settings/settings_tests.cpp
         tests/ui/main_window_tests.cpp
         tests/ui/user_message_box_tests.cpp
