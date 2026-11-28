@@ -4,12 +4,11 @@
 #include "../../core/notifications/notification_manager.h"
 #include "../../core/settings/settings.h"
 #include "../../utils/own_utils.h"
+#include "../../core/network/network_client.h"
 
 #include <QMouseEvent>
 #include <QShortcut>
 
-
-static std::atomic_bool s_should_kill_network_thread = false;
 
 Widget::Widget(QWidget *parent)
                : QWidget(parent)
@@ -25,6 +24,7 @@ Widget::Widget(QWidget *parent)
     initSidebars();
     initShortcuts();
     loadData();
+    initNetwork();
 
     m_main_layout->addWidget(m_common_elements);
 
@@ -34,10 +34,6 @@ Widget::Widget(QWidget *parent)
 Widget::~Widget() {
     delete ui;
 }
-
-// void Widget::onMessageReceived(const QByteArray &data) {
-//     m_log->info("Received data: ", QString(data).toUtf8().constData());
-// }
 
 // bool Widget::eventFilter(QObject* watched, QEvent* event) {
 //     if (event->type() == QEvent::MouseMove) {
@@ -91,6 +87,24 @@ void Widget::loadData() {
     // QSize window_size = us->getWindowSize();
 
     // loadChatsHistory();
+}
+
+void Widget::initNetwork() {
+    m_network = new NetworkClient(this);
+    connect(m_network, &NetworkClient::connected, this, [this] {
+        m_log->info("Connected to server");
+    });
+    connect(m_network, &NetworkClient::messageReceived, this, &Widget::onMessageReceived);
+    connect(m_network, &NetworkClient::disconnected, this, [this](const QString& reason) {
+        m_log->warning("Disconnected from server: ", reason.toStdString());
+    });
+
+    // TODO: Take relay servers from the settings
+    m_network->connectToServer("127.0.0.1", 12345);
+}
+
+void Widget::onMessageReceived(const QByteArray& data) {
+    m_log->info("Received data: ", data.toStdString());
 }
 
 void Widget::keyReleaseEvent(QKeyEvent* key_event) {

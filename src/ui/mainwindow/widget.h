@@ -12,6 +12,7 @@
 
 class Settings;
 class NotificationManager;
+class NetworkClient;
 
 
 QT_BEGIN_NAMESPACE
@@ -49,16 +50,19 @@ private:
 
     NotificationManager* notifier;
 
+    NetworkClient* m_network;
+
 private:
     void createGeneralWidget();
     void initSidebars();
     void initShortcuts();
     void loadData();
+    void initNetwork();
     // void updateConnectionStatus();
 
     void keyReleaseEvent(QKeyEvent* key_event) override;
 
 private slots:
-    // void onMessageReceived(const QByteArray &data);
+    void onMessageReceived(const QByteArray& data);
 };
 #endif  // WIDGET_H
