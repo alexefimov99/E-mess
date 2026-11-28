@@ -1,7 +1,37 @@
 #include <gtest/gtest.h>
+#include <QLabel>
 #include <QTest>
 
 #include "../../src/ui/mainwindow/widget.h"
+
+namespace {
+QStringList g_qt_warnings;
+
+void collectQtWarnings(QtMsgType type, const QMessageLogContext&, const QString& message) {
+    if (type == QtWarningMsg) {
+        g_qt_warnings << message;
+    }
+}
+
+void sendMessage(UserMessageBox* message_box, const QString& text) {
+    QTest::keyClicks(message_box, text);
+    QTest::keyClick(message_box, Qt::Key_Return);
+}
+}  // namespace
+
+TEST(MainWindowLayoutTest, NoLayoutWarnings) {
+    g_qt_warnings.clear();
+    const QtMessageHandler previous_handler = qInstallMessageHandler(collectQtWarnings);
+    {
+        Widget window;
+        window.show();
+        sendMessage(window.findChild<UserMessageBox*>(), "hello");
+    }
+    qInstallMessageHandler(previous_handler);
+
+    const QStringList layout_warnings = g_qt_warnings.filter("QLayout");
+    EXPECT_TRUE(layout_warnings.isEmpty()) << layout_warnings.join('\n').toStdString();
+}
 
 class MainWindowTest : public ::testing::Test {
 public:
@@ -32,6 +62,19 @@ TEST_F(MainWindowTest, SidebarIcons_LoadFromResources) {
         const QPushButton* button = sidebar->findChild<QPushButton*>();
         ASSERT_NE(button, nullptr);
         EXPECT_FALSE(button->icon().pixmap(16, 16).isNull());
+    }
+}
+
+TEST_F(MainWindowTest, MessageLabels_FollowWindowWidth) {
+    sendMessage(message_box, "hello");
+
+    window.resize(1000, 600);
+    ASSERT_TRUE(QTest::qWaitFor([this] { return window.width() == 1000; }));
+
+    const QList<QLabel*> labels = window.findChild<ChatsCommon*>()->findChildren<QLabel*>();
+    ASSERT_FALSE(labels.isEmpty());
+    for (const QLabel* label : labels) {
+        EXPECT_EQ(label->width(), 1000 - 100 - 30);
     }
 }
 

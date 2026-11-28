@@ -8,7 +8,6 @@
 #include <QWidget>
 #include <QGridLayout>
 #include <QTimer>
-#include <QPaintEvent>
 #include <QPropertyAnimation>
 
 class Settings;
@@ -30,7 +29,6 @@ public:
 
 protected:
     // bool eventFilter(QObject* watched, QEvent* event) override;
-    void paintEvent(QPaintEvent* event) override;
 
 private:
     Ui::Widget* ui;

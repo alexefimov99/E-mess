@@ -27,7 +27,6 @@ Widget::Widget(QWidget *parent)
     loadData();
 
     m_main_layout->addWidget(m_common_elements);
-    setLayout(m_main_layout);
 
     notifier = new NotificationManager(this);
 }
@@ -65,7 +64,7 @@ void Widget::initSidebars() {
 
     // setMouseTracking(true);
     // installEventFilter(this);
-    QHBoxLayout* sidebars_layout = new QHBoxLayout(this);
+    QHBoxLayout* sidebars_layout = new QHBoxLayout();
 
     m_contact_list_sidebar = new Sidebar(this, Sidebar::SidebarType::CONTACTS);
     m_contact_settings_sidebar = new Sidebar(this, Sidebar::SidebarType::CONTACTS_SETTINGS);
@@ -105,8 +104,4 @@ void Widget::keyReleaseEvent(QKeyEvent* key_event) {
 
         return;
     }
-}
-
-void Widget::paintEvent(QPaintEvent* event) {
-    m_main_layout->update();
 }
