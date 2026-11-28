@@ -54,10 +54,10 @@ private:
 private:
     void createGeneralWidget();
     void initSidebars();
+    void initShortcuts();
     void loadData();
     // void updateConnectionStatus();
 
-    void keyPressEvent(QKeyEvent* key_event) override;
     void keyReleaseEvent(QKeyEvent* key_event) override;
 
 private slots:

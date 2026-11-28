@@ -83,6 +83,8 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 option(BUILD_TESTS "Build tests" ON)
 
 if(BUILD_TESTS)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+
     include(FetchContent)
     FetchContent_Declare(
         googletest
@@ -98,6 +100,8 @@ if(BUILD_TESTS)
     set(TEST_SOURCES
         tests/main_tests.cpp
         tests/settings/settings_tests.cpp
+        tests/ui/main_window_tests.cpp
+        tests/ui/user_message_box_tests.cpp
     )
 
     add_executable(${PROJECT_NAME}_tests ${TEST_SOURCES})
@@ -108,6 +112,7 @@ if(BUILD_TESTS)
 
     target_link_libraries(${PROJECT_NAME}_tests PRIVATE
         ${PROJECT_NAME}_lib
+        Qt6::Test
         GTest::gtest_main
         GTest::gmock
     )

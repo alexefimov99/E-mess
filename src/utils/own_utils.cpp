@@ -27,23 +27,13 @@ namespace Utils {
     }
 
     void showSidebars(const QWidget* main_widget) {
-        static QList<Sidebar*> sidebars;
-        if (sidebars.empty()) {
-            sidebars = findAllSidebars(main_widget);
-        }
-
-        for (Sidebar* sidebar : sidebars) {
+        for (Sidebar* sidebar : findAllSidebars(main_widget)) {
             sidebar->show();
         }
     }
 
     void hideSidebars(const QWidget* main_widget) {
-        static QList<Sidebar*> sidebars;
-        if (sidebars.empty()) {
-            sidebars = findAllSidebars(main_widget);
-        }
-
-        for (Sidebar* sidebar : sidebars) {
+        for (Sidebar* sidebar : findAllSidebars(main_widget)) {
             sidebar->hide();
         }
     }

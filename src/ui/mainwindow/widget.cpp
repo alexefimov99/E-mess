@@ -6,6 +6,7 @@
 #include "../../utils/own_utils.h"
 
 #include <QMouseEvent>
+#include <QShortcut>
 
 
 static std::atomic_bool s_should_kill_network_thread = false;
@@ -22,6 +23,7 @@ Widget::Widget(QWidget *parent)
 
     createGeneralWidget();
     initSidebars();
+    initShortcuts();
     loadData();
 
     m_main_layout->addWidget(m_common_elements);
@@ -75,6 +77,11 @@ void Widget::initSidebars() {
     m_main_layout->addLayout(sidebars_layout, 0, 0);
 }
 
+void Widget::initShortcuts() {
+    new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this, &Utils::exitFromApp, Qt::ApplicationShortcut);
+    new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_W), this, &Utils::closeWindow);
+}
+
 void Widget::loadData() {
     // loadSettings();
     // contact_settings = new ContactSettings();
@@ -85,17 +92,6 @@ void Widget::loadData() {
     // QSize window_size = us->getWindowSize();
 
     // loadChatsHistory();
-}
-
-void Widget::keyPressEvent(QKeyEvent* key_event) {
-    const int symbol_code = key_event->key();
-    if (key_event->modifiers() == Qt::ControlModifier) {
-        if (symbol_code == Qt::Key_Q) {
-            Utils::exitFromApp();
-        } else if (symbol_code == Qt::Key_W) {
-            Utils::closeWindow();
-        }
-    }
 }
 
 void Widget::keyReleaseEvent(QKeyEvent* key_event) {
