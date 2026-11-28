@@ -43,6 +43,8 @@ set(PROJECT_SOURCES
     src/ui/chats/user_message_box.cpp
     src/ui/chats/user_message_box.h
 
+    src/core/network/network_client.cpp
+    src/core/network/network_client.h
     src/core/network/tcp_client.cpp
     src/core/network/tcp_client.h
     src/core/network/tcp_connection.cpp
