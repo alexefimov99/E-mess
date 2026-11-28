@@ -52,14 +52,27 @@ namespace Utils {
 } // namespace Utils
 
 namespace TimeUtils {
-    std::string timestampToString(const auto& curr_timestamp, bool full_date) {
+    static const char* formatPattern(const Format format) {
+        switch (format) {
+        case Format::DATE_TIME:
+            return "%Y-%m-%d %H:%M:%S";
+        case Format::FILE_NAME:
+            return "%Y-%m-%d_%H-%M-%S";
+        case Format::TIME:
+        default:
+            return "%H:%M:%S";
+        }
+    }
+
+    std::string timestampToString(const std::chrono::system_clock::time_point& curr_timestamp,
+                                  const Format format) {
         std::time_t time = std::chrono::system_clock::to_time_t(curr_timestamp);
 
         std::tm tm;
         localtime_r(&time, &tm);
 
         std::ostringstream oss;
-        oss << std::put_time(&tm, full_date ? "%Y-%m%d %H:%M:%S" : "%H:%M:%S");
+        oss << std::put_time(&tm, formatPattern(format));
 
         return oss.str();
     }
@@ -68,9 +81,8 @@ namespace TimeUtils {
         return std::chrono::system_clock::now();
     }
 
-    std::string nowStr() {
-        auto curr_time = now();
-        return timestampToString(curr_time);
+    std::string nowStr(const Format format) {
+        return timestampToString(now(), format);
     }
 
 } // namespace TimeUtils

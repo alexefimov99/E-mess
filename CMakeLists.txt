@@ -112,6 +112,7 @@ if(BUILD_TESTS)
         tests/settings/settings_tests.cpp
         tests/ui/main_window_tests.cpp
         tests/ui/user_message_box_tests.cpp
+        tests/utils/time_utils_tests.cpp
     )
 
     add_executable(${PROJECT_NAME}_tests ${TEST_SOURCES})
