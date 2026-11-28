@@ -58,6 +58,16 @@ set(PROJECT_SOURCES
 
 add_library(${PROJECT_NAME}_lib STATIC ${PROJECT_SOURCES})
 
+qt_add_resources(${PROJECT_NAME}_lib "icons"
+    PREFIX "/"
+    BASE "resources"
+    FILES
+        resources/icons/contact_list.png
+        resources/icons/contact_settings.png
+        resources/icons/self_chat.png
+        resources/icons/user_settings.png
+)
+
 target_include_directories(${PROJECT_NAME}_lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
     ${Boost_INCLUDE_DIRS}

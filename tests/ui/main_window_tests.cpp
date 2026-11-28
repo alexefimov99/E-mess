@@ -27,6 +27,14 @@ protected:
 
 using MainWindowDeathTest = MainWindowTest;
 
+TEST_F(MainWindowTest, SidebarIcons_LoadFromResources) {
+    for (const Sidebar* sidebar : window.findChildren<Sidebar*>()) {
+        const QPushButton* button = sidebar->findChild<QPushButton*>();
+        ASSERT_NE(button, nullptr);
+        EXPECT_FALSE(button->icon().pixmap(16, 16).isNull());
+    }
+}
+
 TEST_F(MainWindowTest, AltInMessageBox_TogglesSidebars) {
     ASSERT_FALSE(sidebarsVisible());
 
