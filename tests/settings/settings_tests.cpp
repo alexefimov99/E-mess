@@ -82,9 +82,31 @@ TEST_F(SettingsTest, MigrateSettings_AddsMissingFields) {
     main_settings.migrateSettings();
 
     EXPECT_EQ(main_settings.getValue("VersionJSON").toInt(), main_settings.getCurrentVersion());
-    EXPECT_FALSE(main_settings.getValue("Window").isUndefined());
-    EXPECT_FALSE(main_settings.getValue("Sound").isUndefined());
-    EXPECT_FALSE(main_settings.getValue("Theme").isUndefined());
+    EXPECT_TRUE(main_settings.getValue("Window").isObject());
+    EXPECT_TRUE(main_settings.getValue("Sound").isObject());
+    EXPECT_TRUE(main_settings.getValue("Theme").isString());
+}
+
+TEST_F(SettingsTest, MigrateSettings_AddsMissingNestedFields) {
+    main_settings.setValue("VersionJSON", 0);
+    main_settings.setValue("Window", QJsonObject{{"StartMaximized", true}});
+
+    main_settings.migrateSettings();
+
+    EXPECT_TRUE(main_settings.getValue("Window.StartMaximized").toBool());
+    EXPECT_EQ(main_settings.getValue("Window.Resolution.Width").toInt(), 1600);
+    EXPECT_TRUE(main_settings.getValue("Window.RememberWindowPosition").isBool());
+}
+
+TEST_F(SettingsTest, MigrateSettings_RemovesUnknownFields) {
+    main_settings.setValue("VersionJSON", 0);
+    main_settings.setValue("Obsolete", "value");
+    main_settings.setValue("Window.Obsolete", "value");
+
+    main_settings.migrateSettings();
+
+    EXPECT_TRUE(main_settings.getValue("Obsolete").isNull());
+    EXPECT_TRUE(main_settings.getValue("Window.Obsolete").isNull());
 }
 
 TEST_F(SettingsTest, MigrateSettings_PreservesExistingNestedValues) {

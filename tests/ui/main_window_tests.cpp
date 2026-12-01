@@ -1,0 +1,105 @@
+#include <gtest/gtest.h>
+#include <QLabel>
+#include <QTest>
+
+#include "../../src/ui/mainwindow/widget.h"
+
+namespace {
+QStringList g_qt_warnings;
+
+void collectQtWarnings(QtMsgType type, const QMessageLogContext&, const QString& message) {
+    if (type == QtWarningMsg) {
+        g_qt_warnings << message;
+    }
+}
+
+void sendMessage(UserMessageBox* message_box, const QString& text) {
+    QTest::keyClicks(message_box, text);
+    QTest::keyClick(message_box, Qt::Key_Return);
+}
+}  // namespace
+
+TEST(MainWindowLayoutTest, NoLayoutWarnings) {
+    g_qt_warnings.clear();
+    const QtMessageHandler previous_handler = qInstallMessageHandler(collectQtWarnings);
+    {
+        Widget window;
+        window.show();
+        sendMessage(window.findChild<UserMessageBox*>(), "hello");
+    }
+    qInstallMessageHandler(previous_handler);
+
+    const QStringList layout_warnings = g_qt_warnings.filter("QLayout");
+    EXPECT_TRUE(layout_warnings.isEmpty()) << layout_warnings.join('\n').toStdString();
+}
+
+class MainWindowTest : public ::testing::Test {
+public:
+    Widget window;
+    UserMessageBox* message_box = nullptr;
+
+protected:
+    void SetUp() override {
+        window.show();
+        window.activateWindow();
+        ASSERT_TRUE(QTest::qWaitForWindowActive(&window));
+
+        message_box = window.findChild<UserMessageBox*>();
+        ASSERT_NE(message_box, nullptr);
+        message_box->setFocus();
+    }
+
+    bool sidebarsVisible() const {
+        const QList<Sidebar*> sidebars = window.findChildren<Sidebar*>();
+        return std::ranges::all_of(sidebars, [](const Sidebar* sidebar) { return sidebar->isVisible(); });
+    }
+};
+
+using MainWindowDeathTest = MainWindowTest;
+
+TEST_F(MainWindowTest, SidebarIcons_LoadFromResources) {
+    for (const Sidebar* sidebar : window.findChildren<Sidebar*>()) {
+        const QPushButton* button = sidebar->findChild<QPushButton*>();
+        ASSERT_NE(button, nullptr);
+        EXPECT_FALSE(button->icon().pixmap(16, 16).isNull());
+    }
+}
+
+TEST_F(MainWindowTest, MessageLabels_FollowWindowWidth) {
+    sendMessage(message_box, "hello");
+
+    window.resize(1000, 600);
+    ASSERT_TRUE(QTest::qWaitFor([this] { return window.width() == 1000; }));
+
+    const QList<QLabel*> labels = window.findChild<ChatsCommon*>()->findChildren<QLabel*>();
+    ASSERT_FALSE(labels.isEmpty());
+    for (const QLabel* label : labels) {
+        EXPECT_EQ(label->width(), 1000 - 100 - 30);
+    }
+}
+
+TEST_F(MainWindowTest, AltInMessageBox_TogglesSidebars) {
+    ASSERT_FALSE(sidebarsVisible());
+
+    QTest::keyClick(message_box, Qt::Key_Alt);
+    EXPECT_TRUE(sidebarsVisible());
+
+    QTest::keyClick(message_box, Qt::Key_Alt);
+    EXPECT_FALSE(sidebarsVisible());
+}
+
+TEST_F(MainWindowDeathTest, CtrlQInMessageBox_ExitsApp) {
+    EXPECT_EXIT(QTest::keyClick(message_box, Qt::Key_Q, Qt::ControlModifier),
+                ::testing::ExitedWithCode(0), "");
+}
+
+TEST_F(MainWindowDeathTest, CtrlWInMessageBox_ExitsApp) {
+    EXPECT_EXIT(QTest::keyClick(message_box, Qt::Key_W, Qt::ControlModifier),
+                ::testing::ExitedWithCode(0), "");
+}
+
+TEST_F(MainWindowDeathTest, CtrlQInMainWindow_ExitsApp) {
+    window.setFocus();
+    EXPECT_EXIT(QTest::keyClick(&window, Qt::Key_Q, Qt::ControlModifier),
+                ::testing::ExitedWithCode(0), "");
+}

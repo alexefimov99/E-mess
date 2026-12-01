@@ -28,7 +28,6 @@ if (NOT OpenSSL_FOUND)
 endif()
 
 set(PROJECT_SOURCES
-    src/main.cpp
     src/ui/mainwindow/widget.ui
 
     src/ui/mainwindow/widget.cpp
@@ -57,16 +56,24 @@ set(PROJECT_SOURCES
     src/utils/logger.h
 )
 
-qt_add_executable(${PROJECT_NAME}
-    MANUAL_FINALIZATION
-    ${PROJECT_SOURCES}
+add_library(${PROJECT_NAME}_lib STATIC ${PROJECT_SOURCES})
+
+qt_add_resources(${PROJECT_NAME}_lib "icons"
+    PREFIX "/"
+    BASE "resources"
+    FILES
+        resources/icons/contact_list.png
+        resources/icons/contact_settings.png
+        resources/icons/self_chat.png
+        resources/icons/user_settings.png
 )
 
-target_include_directories(${PROJECT_NAME} PRIVATE
+target_include_directories(${PROJECT_NAME}_lib PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
     ${Boost_INCLUDE_DIRS}
 )
 
-target_link_libraries(${PROJECT_NAME} PRIVATE
+target_link_libraries(${PROJECT_NAME}_lib PUBLIC
     Qt6::Widgets
     Qt6::Network
     ${Boost_LIBRARIES}
@@ -74,9 +81,20 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     OpenSSL::Crypto
 )
 
+qt_add_executable(${PROJECT_NAME}
+    MANUAL_FINALIZATION
+    src/main.cpp
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    ${PROJECT_NAME}_lib
+)
+
 option(BUILD_TESTS "Build tests" ON)
 
 if(BUILD_TESTS)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
+
     include(FetchContent)
     FetchContent_Declare(
         googletest
@@ -89,22 +107,12 @@ if(BUILD_TESTS)
 
     enable_testing()
 
-    add_library(${PROJECT_NAME}_lib STATIC ${PROJECT_SOURCES})
-
-    target_link_libraries(${PROJECT_NAME}_lib PUBLIC
-        Qt6::Widgets
-        Qt6::Network
-        ${Boost_LIBRARIES}
-    )
-
-    target_include_directories(${PROJECT_NAME}_lib PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${Boost_INCLUDE_DIRS}
-    )
-
     set(TEST_SOURCES
         tests/main_tests.cpp
         tests/settings/settings_tests.cpp
+        tests/ui/main_window_tests.cpp
+        tests/ui/user_message_box_tests.cpp
+        tests/utils/time_utils_tests.cpp
     )
 
     add_executable(${PROJECT_NAME}_tests ${TEST_SOURCES})
@@ -115,6 +123,7 @@ if(BUILD_TESTS)
 
     target_link_libraries(${PROJECT_NAME}_tests PRIVATE
         ${PROJECT_NAME}_lib
+        Qt6::Test
         GTest::gtest_main
         GTest::gmock
     )

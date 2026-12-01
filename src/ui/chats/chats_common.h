@@ -6,7 +6,7 @@
 #include <QWidget>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
-#include <QPaintEvent>
+#include <QResizeEvent>
 #include <QScrollArea>
 
 
@@ -21,7 +21,7 @@ public:
     // }
 
 private:
-    void paintEvent(QPaintEvent* event);
+    void resizeEvent(QResizeEvent* event) override;
 
     void installDialogIcons();
 
@@ -30,6 +30,7 @@ private:
     // QString wrappedText(const QString& message, const int max_width, const QFontMetrics& metrics);
     // TODO: Delete or write
     QSize calcMessageLabelSize();
+    int messageLabelWidth() const;
 
 private:
     static constexpr int m_TEXT_EDIT_SIZE = 75;
@@ -40,12 +41,10 @@ private:
     QWidget*     m_scroll_widget;
     QVBoxLayout* m_scroll_layout;
 
-    QHBoxLayout* m_message_layout;
     // QSpacerItem* message_layout_spacer;
     const QSize m_MESSAGE_INDENT { 100, 10 };
     // Try to calculate m_DEFAULT_INDENT
     const int m_DEFAULT_INDENT { 30 };
-    int m_old_parent_width;
 
     QHBoxLayout* m_layout_message_box;
     UserMessageBox* m_message_box;

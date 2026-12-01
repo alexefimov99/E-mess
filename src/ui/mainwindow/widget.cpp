@@ -6,6 +6,7 @@
 #include "../../utils/own_utils.h"
 
 #include <QMouseEvent>
+#include <QShortcut>
 
 
 static std::atomic_bool s_should_kill_network_thread = false;
@@ -22,10 +23,10 @@ Widget::Widget(QWidget *parent)
 
     createGeneralWidget();
     initSidebars();
+    initShortcuts();
     loadData();
 
     m_main_layout->addWidget(m_common_elements);
-    setLayout(m_main_layout);
 
     notifier = new NotificationManager(this);
 }
@@ -63,7 +64,7 @@ void Widget::initSidebars() {
 
     // setMouseTracking(true);
     // installEventFilter(this);
-    QHBoxLayout* sidebars_layout = new QHBoxLayout(this);
+    QHBoxLayout* sidebars_layout = new QHBoxLayout();
 
     m_contact_list_sidebar = new Sidebar(this, Sidebar::SidebarType::CONTACTS);
     m_contact_settings_sidebar = new Sidebar(this, Sidebar::SidebarType::CONTACTS_SETTINGS);
@@ -73,6 +74,11 @@ void Widget::initSidebars() {
     sidebars_layout->addStretch(0);
     sidebars_layout->addWidget(m_user_settings_sidebar, 0, Qt::AlignRight);
     m_main_layout->addLayout(sidebars_layout, 0, 0);
+}
+
+void Widget::initShortcuts() {
+    new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q), this, &Utils::exitFromApp, Qt::ApplicationShortcut);
+    new QShortcut(QKeySequence(Qt::CTRL | Qt::Key_W), this, &Utils::closeWindow);
 }
 
 void Widget::loadData() {
@@ -87,17 +93,6 @@ void Widget::loadData() {
     // loadChatsHistory();
 }
 
-void Widget::keyPressEvent(QKeyEvent* key_event) {
-    const int symbol_code = key_event->key();
-    if (key_event->modifiers() == Qt::ControlModifier) {
-        if (symbol_code == Qt::Key_Q) {
-            Utils::exitFromApp();
-        } else if (symbol_code == Qt::Key_W) {
-            Utils::closeWindow();
-        }
-    }
-}
-
 void Widget::keyReleaseEvent(QKeyEvent* key_event) {
     const int symbol_code = key_event->key();
     if (symbol_code == Qt::Key_Alt) {
@@ -109,8 +104,4 @@ void Widget::keyReleaseEvent(QKeyEvent* key_event) {
 
         return;
     }
-}
-
-void Widget::paintEvent(QPaintEvent* event) {
-    m_main_layout->update();
 }

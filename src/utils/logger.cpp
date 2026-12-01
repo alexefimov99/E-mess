@@ -48,7 +48,7 @@ bool Logger::fileExist() {
 
 std::string Logger::generateFileName() {
     std::stringstream filename;
-    filename << "log_" << TimeUtils::nowStr() << ".txt";
+    filename << "log_" << TimeUtils::nowStr(TimeUtils::Format::FILE_NAME) << ".txt";
 
     return filename.str();
 }

@@ -19,10 +19,17 @@ namespace Utils {
 } // namespace Utils
 
 namespace TimeUtils {
-    std::string timestampToString(const auto& curr_timestamp, bool full_date = false);
+    enum class Format {
+        TIME,       // 15:04:05
+        DATE_TIME,  // 2026-11-28 15:04:05
+        FILE_NAME   // 2026-11-28_15-04-05, valid on any file system
+    };
+
+    std::string timestampToString(const std::chrono::system_clock::time_point& curr_timestamp,
+                                  Format format = Format::TIME);
 
     std::chrono::system_clock::time_point now();
-    std::string nowStr();
+    std::string nowStr(Format format = Format::TIME);
 } // namespace TimeUtils
 
 #endif // OWN_UTILS_H

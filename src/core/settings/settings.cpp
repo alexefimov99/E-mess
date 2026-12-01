@@ -12,6 +12,24 @@
 #include "../../utils/own_utils.h"
 
 
+namespace {
+QJsonObject mergeWithDefaults(const QJsonObject& defaults, const QJsonObject& current) {
+    QJsonObject result;
+    for (auto it = defaults.begin(); it != defaults.end(); ++it) {
+        const QString& key = it.key();
+        if (!current.contains(key)) {
+            result[key] = it.value();
+        } else if (it.value().isObject() && current[key].isObject()) {
+            result[key] = mergeWithDefaults(it.value().toObject(), current[key].toObject());
+        } else {
+            result[key] = current[key];
+        }
+    }
+
+    return result;
+}
+}  // namespace
+
 Settings::Settings(std::filesystem::path prefer_path)
     : m_log(Logger::getInstance())
     , m_prefer_path(std::move(prefer_path)) {
@@ -192,22 +210,14 @@ void MainSettings::setDefaultSettings() {
 }
 
 void MainSettings::migrateSettings() {
-    const int version = m_json["VersionJSON"].toInt();
+    const int version = m_json.value("VersionJSON").toInt();
     if (version >= CURR_VERSION) {
         return;
     }
 
-    m_log->info("MainSettings: Migrating from version", version, "to", CURR_VERSION);
+    m_log->info("MainSettings: Migrating from version ", version, " to ", CURR_VERSION);
 
-    QJsonObject defaults = createDefaultSettings();
-    QJsonObject newJson;
-
-    for (auto it = defaults.begin(); it != defaults.end(); ++it) {
-        const QString& key = it.key();
-        newJson[key] = m_json.contains(key) ? m_json[key] : it.value();
-    }
-
-    m_json = std::move(newJson);
+    m_json = mergeWithDefaults(createDefaultSettings(), m_json);
     m_json["VersionJSON"] = CURR_VERSION;
     save();
 }
