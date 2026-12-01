@@ -13,7 +13,6 @@
 
 
 namespace {
-// User values win, missing keys come from defaults, keys absent in defaults are dropped
 QJsonObject mergeWithDefaults(const QJsonObject& defaults, const QJsonObject& current) {
     QJsonObject result;
     for (auto it = defaults.begin(); it != defaults.end(); ++it) {
