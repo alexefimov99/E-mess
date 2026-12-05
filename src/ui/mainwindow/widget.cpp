@@ -4,7 +4,10 @@
 #include "../../core/notifications/notification_manager.h"
 #include "../../core/settings/settings.h"
 #include "../../utils/own_utils.h"
-#include "../../core/network/network_client.h"
+#include "../../core/identity/identity_storage.h"
+#include "../../core/network/server_session.h"
+#include "../dialogs/open_link_dialog.h"
+#include "../dialogs/profile_dialog.h"
 
 #include <QMouseEvent>
 #include <QShortcut>
@@ -65,6 +68,9 @@ void Widget::initSidebars() {
     m_contact_list_sidebar = new Sidebar(this, Sidebar::SidebarType::CONTACTS);
     m_contact_settings_sidebar = new Sidebar(this, Sidebar::SidebarType::CONTACTS_SETTINGS);
     m_user_settings_sidebar = new Sidebar(this, Sidebar::SidebarType::USER_SETTINGS);
+    m_contact_list_sidebar->setObjectName("contacts_sidebar");
+    m_contact_settings_sidebar->setObjectName("contact_settings_sidebar");
+    m_user_settings_sidebar->setObjectName("user_settings_sidebar");
     sidebars_layout->addWidget(m_contact_list_sidebar, 0, Qt::AlignLeft);
     sidebars_layout->addWidget(m_contact_settings_sidebar, 0, Qt::AlignLeft);
     sidebars_layout->addStretch(0);
@@ -90,21 +96,120 @@ void Widget::loadData() {
 }
 
 void Widget::initNetwork() {
-    m_network = new NetworkClient(this);
-    connect(m_network, &NetworkClient::connected, this, [this] {
-        m_log->info("Connected to server");
-    });
-    connect(m_network, &NetworkClient::messageReceived, this, &Widget::onMessageReceived);
-    connect(m_network, &NetworkClient::disconnected, this, [this](const QString& reason) {
+    const auto identity = loadOrCreateIdentity(Utils::getPath("settings") / "identity.key");
+    if (!identity) {
+        m_log->error(identity.error());
+        m_common_elements->setHeaderText(QString::fromStdString(identity.error()));
+        return;
+    }
+
+    m_session = new ServerSession(*identity, this);
+    m_log->info("User id: ", m_session->userId().toStdString());
+
+    connect(m_session, &ServerSession::loggedIn, this, &Widget::onLoggedIn);
+    connect(m_session, &ServerSession::disconnected, this, [this](const QString& reason) {
         m_log->warning("Disconnected from server: ", reason.toStdString());
+        updateChatHeader();
+    });
+    connect(m_session, &ServerSession::messageReceived, this, &Widget::onMessageReceived);
+    connect(m_session, &ServerSession::messageNotDelivered, this, [this] {
+        m_common_elements->setHeaderText(tr("%1 is offline, the message was not delivered")
+                                             .arg(m_peer ? m_peer->name : tr("The recipient")));
+    });
+    connect(m_session, &ServerSession::aliasRegistered, this, [this](const QString& alias) {
+        user_settings->setValue("Profile.Alias", alias);
+        user_settings->save();
+    });
+    connect(m_session, &ServerSession::aliasRejected, this, [this](const QString& alias, const QString& reason) {
+        m_log->warning("The server rejected the name ", alias.toStdString(), ": ", reason.toStdString());
     });
 
-    // TODO: Take relay servers from the settings
-    m_network->connectToServer("127.0.0.1", 12345);
+    connect(m_common_elements, &ChatsCommon::messageSubmitted, this, &Widget::onMessageSubmitted);
+    connect(m_user_settings_sidebar, &Sidebar::clicked, this, &Widget::showProfileDialog);
+    connect(m_contact_list_sidebar, &Sidebar::clicked, this, &Widget::showOpenLinkDialog);
+
+    const QString host = user_settings->getValue("Server.Host").toString();
+    const auto port = static_cast<quint16>(user_settings->getValue("Server.Port").toInt());
+    m_session->connectToServer(host, port);
+    updateChatHeader();
 }
 
-void Widget::onMessageReceived(const QByteArray& data) {
-    m_log->info("Received data: ", data.toStdString());
+void Widget::showProfileDialog() {
+    if (!m_session) {
+        return;
+    }
+
+    auto* dialog = new ProfileDialog(m_session, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->open();
+}
+
+void Widget::showOpenLinkDialog() {
+    if (!m_session) {
+        return;
+    }
+
+    auto* dialog = new OpenLinkDialog(m_session, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &OpenLinkDialog::chatRequested, this, &Widget::startChat);
+    dialog->open();
+}
+
+void Widget::startChat(const QString& user_id, const QString& name) {
+    m_peer = ChatPeer { user_id, name };
+    updateChatHeader();
+}
+
+void Widget::updateChatHeader() {
+    if (!m_session) {
+        return;
+    }
+
+    if (!m_session->isLoggedIn()) {
+        m_common_elements->setHeaderText(tr("Not connected to the server %1:%2")
+                                             .arg(m_session->host()).arg(m_session->port()));
+    } else if (!m_peer) {
+        m_common_elements->setHeaderText(tr("To start a chat, open an invite link: press Alt and click the contacts icon"));
+    } else {
+        m_common_elements->setHeaderText(tr("Chat with %1").arg(m_peer->name));
+    }
+}
+
+void Widget::onLoggedIn() {
+    m_log->info("Logged in to ", m_session->host().toStdString(), ":", m_session->port());
+    user_settings->setValue("Server.Host", m_session->host());
+    user_settings->setValue("Server.Port", m_session->port());
+    user_settings->save();
+
+    // The server keeps names only in memory for now, so take ours again after every login
+    const QString alias = user_settings->getValue("Profile.Alias").toString();
+    if (!alias.isEmpty()) {
+        m_session->registerAlias(alias);
+    }
+    updateChatHeader();
+}
+
+void Widget::onMessageSubmitted(const QString& text) {
+    if (!m_peer || !m_session || !m_session->sendMessage(m_peer->user_id, text)) {
+        m_common_elements->setDraft(text);
+        updateChatHeader();
+        return;
+    }
+    m_common_elements->messageSending(text);
+}
+
+void Widget::onMessageReceived(const QString& from_user_id, const QString& from_alias, const QString& text) {
+    const QString name = from_alias.isEmpty() ? from_user_id.left(8) : from_alias;
+    if (!m_peer) {
+        startChat(from_user_id, name);
+    }
+
+    if (m_peer->user_id == from_user_id) {
+        m_common_elements->messageReceiving(text);
+    } else {
+        // There is only one chat until the contact list appears, so other people's messages get a name
+        m_common_elements->messageReceiving(name + ": " + text);
+    }
 }
 
 void Widget::keyReleaseEvent(QKeyEvent* key_event) {

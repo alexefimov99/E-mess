@@ -11,6 +11,12 @@
 ChatsCommon::ChatsCommon(QWidget* parent) : QWidget(parent) {
     m_layout = new QVBoxLayout(this);
 
+    m_header = new QLabel(this);
+    m_header->setObjectName("header");
+    m_header->setWordWrap(true);
+    m_header->setStyleSheet("QLabel { color: cyan; font-size: 12pt; padding: 5px; }");
+    m_layout->addWidget(m_header);
+
     // message_layout_spacer = new QSpacerItem(MESSAGE_INDENT.width(), MESSAGE_INDENT.height(), QSizePolicy::Minimum, QSizePolicy::Minimum);
     createScrollArea();
     m_layout->addWidget(m_scroll_area);
@@ -24,12 +30,20 @@ ChatsCommon::ChatsCommon(QWidget* parent) : QWidget(parent) {
 
     m_layout->addLayout(m_layout_message_box);
 
-    connect(m_message_box, &UserMessageBox::sendMessage, this, &ChatsCommon::messageSending);
-    connect(m_message_box, &UserMessageBox::sendMessage, this, &ChatsCommon::messageReceiving);
+    connect(m_message_box, &UserMessageBox::sendMessage, this, &ChatsCommon::messageSubmitted);
 }
 
 ChatsCommon::~ChatsCommon() {
 
+}
+
+void ChatsCommon::setHeaderText(const QString& text) {
+    m_header->setText(text);
+}
+
+void ChatsCommon::setDraft(const QString& text) {
+    m_message_box->setPlainText(text);
+    m_message_box->moveCursor(QTextCursor::End);
 }
 
 void ChatsCommon::createScrollArea() {

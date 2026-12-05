@@ -10,9 +10,11 @@
 #include <QTimer>
 #include <QPropertyAnimation>
 
+#include <optional>
+
 class Settings;
 class NotificationManager;
-class NetworkClient;
+class ServerSession;
 
 
 QT_BEGIN_NAMESPACE
@@ -50,7 +52,13 @@ private:
 
     NotificationManager* notifier;
 
-    NetworkClient* m_network;
+    ServerSession* m_session = nullptr;
+
+    struct ChatPeer {
+        QString user_id;
+        QString name;
+    };
+    std::optional<ChatPeer> m_peer;
 
 private:
     void createGeneralWidget();
@@ -59,10 +67,16 @@ private:
     void loadData();
     void initNetwork();
     // void updateConnectionStatus();
+    void showProfileDialog();
+    void showOpenLinkDialog();
+    void startChat(const QString& user_id, const QString& name);
+    void updateChatHeader();
 
     void keyReleaseEvent(QKeyEvent* key_event) override;
 
 private slots:
-    void onMessageReceived(const QByteArray& data);
+    void onLoggedIn();
+    void onMessageSubmitted(const QString& text);
+    void onMessageReceived(const QString& from_user_id, const QString& from_alias, const QString& text);
 };
 #endif  // WIDGET_H

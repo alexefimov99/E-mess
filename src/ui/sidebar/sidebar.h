@@ -33,6 +33,9 @@ private:
 private:
     void initSidebar();
     void detailedPositionLog(QMouseEvent* event) const;
+
+signals:
+    void clicked();
 };
 
 #endif  // SIDEBAR_H

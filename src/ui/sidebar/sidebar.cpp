@@ -52,6 +52,7 @@ void Sidebar::mousePressEvent(QMouseEvent* event) {
         default:
             break;
         }
+        emit clicked();
     }
 
     QWidget::mousePressEvent(event);
