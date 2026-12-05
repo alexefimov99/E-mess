@@ -146,6 +146,17 @@ TEST_F(ServerSessionTest, SwitchesToAnotherServer) {
     EXPECT_TRUE(popAs<Auth>(other_server.received));
 }
 
+TEST_F(ServerSessionTest, IsLoggedOutWhileSwitchingServers) {
+    ASSERT_TRUE(logIn());
+    FakeServer other_server;
+
+    session.connectToServer("127.0.0.1", other_server.port());
+
+    EXPECT_FALSE(session.isLoggedIn());
+    EXPECT_FALSE(session.sendMessage(QString::fromStdString(toText(KeyPair::generate().userId())), "hi"));
+    EXPECT_FALSE(session.resolveAlias("bob"));
+}
+
 TEST_F(ServerSessionTest, ForgetsLoginAndAliasAfterDisconnect) {
     ASSERT_TRUE(logIn());
     session.registerAlias("alice");
