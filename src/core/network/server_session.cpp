@@ -24,6 +24,9 @@ ServerSession::ServerSession(const protocol::KeyPair& key_pair, QObject* parent)
 void ServerSession::connectToServer(const QString& host, const quint16 port) {
     m_host = host;
     m_port = port;
+    // From now on requests must not go to the old server
+    m_logged_in = false;
+    m_alias.clear();
     if (m_connecting || m_network->isConnected()) {
         // The new connection starts in onDisconnected(), when the old one is closed
         m_reconnect_pending = true;
