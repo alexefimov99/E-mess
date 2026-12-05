@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 #include "../../src/core/settings/settings.h"
 
+#include <fstream>
+
 class SettingsTest : public ::testing::Test {
 public:
     MainSettings main_settings;
@@ -122,4 +124,26 @@ TEST_F(SettingsTest, MigrateSettings_PreservesExistingNestedValues) {
     EXPECT_EQ(main_settings.getValue("Sound.Volume.OutputVolume").toInt(), 50);
 
     EXPECT_EQ(main_settings.getValue("Sound.Devices.InputDevice").toString(), "default");
+}
+
+TEST_F(SettingsTest, GetValue_ReturnsServerAndProfileDefaults) {
+    EXPECT_EQ(main_settings.getValue("Server.Host").toString(), "127.0.0.1");
+    EXPECT_EQ(main_settings.getValue("Server.Port").toInt(), 12345);
+    EXPECT_TRUE(main_settings.getValue("Profile.Alias").isString());
+}
+
+TEST(SettingsMigrationTest, AddsServerAndProfileToVersion1File) {
+    const std::filesystem::path dir = std::filesystem::current_path() / "settings_migration_test";
+    std::filesystem::remove_all(dir);
+    std::filesystem::create_directories(dir);
+    std::ofstream(dir / "main_settings.json") << R"({"VersionJSON": 1, "Theme": "dark"})";
+
+    MainSettings settings(dir);
+    settings.init();
+
+    EXPECT_EQ(settings.getValue("VersionJSON").toInt(), settings.getCurrentVersion());
+    EXPECT_EQ(settings.getValue("Theme").toString(), "dark");
+    EXPECT_EQ(settings.getValue("Server.Port").toInt(), 12345);
+    EXPECT_TRUE(settings.getValue("Profile.Alias").isString());
+    std::filesystem::remove_all(dir);
 }
