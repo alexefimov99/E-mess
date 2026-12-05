@@ -49,6 +49,8 @@ set(PROJECT_SOURCES
 
     src/core/network/network_client.cpp
     src/core/network/network_client.h
+    src/core/network/server_session.cpp
+    src/core/network/server_session.h
     src/core/network/tcp_client.cpp
     src/core/network/tcp_client.h
 
