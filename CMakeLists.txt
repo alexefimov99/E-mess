@@ -47,6 +47,11 @@ set(PROJECT_SOURCES
     src/ui/chats/user_message_box.cpp
     src/ui/chats/user_message_box.h
 
+    src/ui/dialogs/open_link_dialog.cpp
+    src/ui/dialogs/open_link_dialog.h
+    src/ui/dialogs/profile_dialog.cpp
+    src/ui/dialogs/profile_dialog.h
+
     src/core/network/network_client.cpp
     src/core/network/network_client.h
     src/core/network/server_session.cpp
