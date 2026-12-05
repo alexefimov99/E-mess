@@ -52,6 +52,9 @@ set(PROJECT_SOURCES
     src/core/network/tcp_client.cpp
     src/core/network/tcp_client.h
 
+    src/core/identity/identity_storage.cpp
+    src/core/identity/identity_storage.h
+
     src/core/notifications/notification_manager.cpp
     src/core/notifications/notification_manager.h
 
