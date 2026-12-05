@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <QLabel>
+#include <QScrollArea>
 #include <QTest>
 
 #include "../../src/ui/mainwindow/widget.h"
@@ -13,9 +14,13 @@ void collectQtWarnings(QtMsgType type, const QMessageLogContext&, const QString&
     }
 }
 
-void sendMessage(UserMessageBox* message_box, const QString& text) {
-    QTest::keyClicks(message_box, text);
-    QTest::keyClick(message_box, Qt::Key_Return);
+void addMessages(ChatsCommon* chat) {
+    chat->messageSending("hello");
+    chat->messageReceiving("hi");
+}
+
+QList<QLabel*> messageLabels(ChatsCommon* chat) {
+    return chat->findChild<QScrollArea*>()->widget()->findChildren<QLabel*>();
 }
 }  // namespace
 
@@ -25,7 +30,7 @@ TEST(MainWindowLayoutTest, NoLayoutWarnings) {
     {
         Widget window;
         window.show();
-        sendMessage(window.findChild<UserMessageBox*>(), "hello");
+        addMessages(window.findChild<ChatsCommon*>());
     }
     qInstallMessageHandler(previous_handler);
 
@@ -66,12 +71,12 @@ TEST_F(MainWindowTest, SidebarIcons_LoadFromResources) {
 }
 
 TEST_F(MainWindowTest, MessageLabels_FollowWindowWidth) {
-    sendMessage(message_box, "hello");
+    addMessages(window.findChild<ChatsCommon*>());
 
     window.resize(1000, 600);
     ASSERT_TRUE(QTest::qWaitFor([this] { return window.width() == 1000; }));
 
-    const QList<QLabel*> labels = window.findChild<ChatsCommon*>()->findChildren<QLabel*>();
+    const QList<QLabel*> labels = messageLabels(window.findChild<ChatsCommon*>());
     ASSERT_FALSE(labels.isEmpty());
     for (const QLabel* label : labels) {
         EXPECT_EQ(label->width(), 1000 - 100 - 30);

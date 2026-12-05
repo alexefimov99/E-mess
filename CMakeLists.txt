@@ -134,6 +134,7 @@ if(BUILD_TESTS)
         tests/network/network_client_tests.cpp
         tests/network/tcp_client_tests.cpp
         tests/settings/settings_tests.cpp
+        tests/ui/chat_flow_tests.cpp
         tests/ui/dialogs_tests.cpp
         tests/ui/main_window_tests.cpp
         tests/ui/user_message_box_tests.cpp
