@@ -1,5 +1,6 @@
 #include "tcp_client.h"
-#include "tcp_connection.h"
+
+#include "protocol/tcp_connection.h"
 
 #include <boost/asio/as_tuple.hpp>
 #include <boost/asio/co_spawn.hpp>
@@ -35,7 +36,7 @@ void TcpClient::connect(std::string host, const std::uint16_t port) {
 }
 
 bool TcpClient::send(std::string message) {
-    if (!isConnected() || message.size() > TcpConnection::MAX_MESSAGE_SIZE) {
+    if (!isConnected() || message.size() > protocol::TcpConnection::MAX_MESSAGE_SIZE) {
         return false;
     }
 
@@ -60,7 +61,7 @@ void TcpClient::disconnect() {
             }
         } else if (m_connection) {
             // on_closed resets m_connection, the local copy keeps the object alive until close() returns
-            const std::shared_ptr<TcpConnection> connection = m_connection;
+            const std::shared_ptr<protocol::TcpConnection> connection = m_connection;
             connection->close();
         }
     });
@@ -95,7 +96,7 @@ asio::awaitable<void> TcpClient::doConnect(std::string host, const std::uint16_t
         co_return;
     }
 
-    m_connection = TcpConnection::create(std::move(socket));
+    m_connection = protocol::TcpConnection::create(std::move(socket));
     m_state = State::CONNECTED;
     if (m_callbacks.on_connected) {
         m_callbacks.on_connected();

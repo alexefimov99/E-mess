@@ -24,6 +24,10 @@ endif()
 
 find_package(Threads REQUIRED)
 
+set(E_PROTOCOL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../E-protocol" CACHE PATH
+    "E-protocol sources: the code shared by the client and the server")
+add_subdirectory(${E_PROTOCOL_DIR} ${CMAKE_CURRENT_BINARY_DIR}/E-protocol)
+
 find_package(OpenSSL REQUIRED)
 if (NOT OpenSSL_FOUND)
     message(FATAL_ERROR "OpenSSL not found! Install: sudo apt install openssl")
@@ -47,8 +51,6 @@ set(PROJECT_SOURCES
     src/core/network/network_client.h
     src/core/network/tcp_client.cpp
     src/core/network/tcp_client.h
-    src/core/network/tcp_connection.cpp
-    src/core/network/tcp_connection.h
 
     src/core/notifications/notification_manager.cpp
     src/core/notifications/notification_manager.h
@@ -80,6 +82,7 @@ target_include_directories(${PROJECT_NAME}_lib PUBLIC
 )
 
 target_link_libraries(${PROJECT_NAME}_lib PUBLIC
+    E-protocol
     Qt6::Widgets
     Qt6::Network
     ${Boost_LIBRARIES}

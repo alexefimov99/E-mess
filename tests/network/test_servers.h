@@ -1,7 +1,7 @@
 #ifndef TEST_SERVERS_H
 #define TEST_SERVERS_H
 
-#include "../../src/core/network/tcp_connection.h"
+#include "protocol/tcp_connection.h"
 
 #include <boost/asio/as_tuple.hpp>
 #include <boost/asio/co_spawn.hpp>
@@ -24,6 +24,7 @@ namespace test_network {
 
 namespace asio = boost::asio;
 using tcp = asio::ip::tcp;
+using protocol::TcpConnection;
 
 // The network thread pushes events, the test thread waits for them
 template <typename T>

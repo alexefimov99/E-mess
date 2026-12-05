@@ -14,7 +14,9 @@
 #include <string>
 #include <thread>
 
+namespace protocol {
 class TcpConnection;
+}
 
 
 // Client side of the network: connects to a server and exchanges messages with it.
@@ -41,7 +43,7 @@ public:
 
     // Ignored while already connecting or connected
     void connect(std::string host, std::uint16_t port);
-    // false if there is no connection or the message is larger than TcpConnection::MAX_MESSAGE_SIZE
+    // false if there is no connection or the message is larger than protocol::MAX_FRAME_SIZE
     bool send(std::string message);
     void disconnect();
 
@@ -67,7 +69,7 @@ private:
     // Used only on the network thread
     boost::asio::ip::tcp::resolver m_resolver;
     std::optional<boost::asio::ip::tcp::socket> m_connecting_socket;
-    std::shared_ptr<TcpConnection> m_connection;
+    std::shared_ptr<protocol::TcpConnection> m_connection;
     bool m_disconnect_requested = false;
 
     // Changed only on the network thread, read from any thread
