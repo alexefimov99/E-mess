@@ -21,6 +21,8 @@ public:
     [[nodiscard]] QJsonValue getValue(const QString& path, const QJsonValue& default_value = {}) const;
     void setValue(const QString& path, const QJsonValue& value);
 
+    virtual const bool save() = 0;
+
 protected:
     std::shared_ptr<Logger> m_log;
     std::filesystem::path m_prefer_path;
@@ -37,7 +39,6 @@ protected:
     void insertByPath(QJsonObject& obj, QStringList& path, const QJsonValue& value);
 
     virtual const bool load() = 0;
-    virtual const bool save() = 0;
 };
 
 /////////////////////////////////////
@@ -72,15 +73,16 @@ public:
         setDefaultSettings();
     }
 
+    const bool save() override;
+
 protected:
     const bool load() override;
-    const bool save() override;
 
 private:
     QJsonObject createDefaultSettings() const;
     void setDefaultSettings();
 
-    static constexpr int CURR_VERSION = 1;
+    static constexpr int CURR_VERSION = 2;
     static constexpr std::string_view m_SETTINGS_FILE = "main_settings.json";
 };
 

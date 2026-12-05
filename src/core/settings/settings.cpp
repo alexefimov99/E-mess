@@ -11,6 +11,8 @@
 
 #include "../../utils/own_utils.h"
 
+#include "protocol/common.h"
+
 
 namespace {
 QJsonObject mergeWithDefaults(const QJsonObject& defaults, const QJsonObject& current) {
@@ -178,6 +180,10 @@ QJsonObject MainSettings::createDefaultSettings() const {
                     {"InputHeadphoneVolume", 100},
                     {"OutputHeadphoneVolume", 100}};
 
+    QJsonObject server;
+    server["Host"] = "127.0.0.1";
+    server["Port"] = protocol::DEFAULT_PORT;
+
     // VIDEO
     // QJsonObject video;
     // video["Camera"]              = "default";
@@ -198,6 +204,8 @@ QJsonObject MainSettings::createDefaultSettings() const {
     // TODO: User should choose this one
     root["ChatsHistory"] = "Path to current directory";
     root["Avatar"]       = "Path to default avatar";
+    root["Server"]       = server;
+    root["Profile"]      = QJsonObject{{"Alias", ""}};
 
     return root;
 }
