@@ -128,8 +128,15 @@ void Widget::initNetwork() {
     connect(m_user_settings_sidebar, &Sidebar::clicked, this, &Widget::showProfileDialog);
     connect(m_contact_list_sidebar, &Sidebar::clicked, this, &Widget::showOpenLinkDialog);
 
-    const QString host = user_settings->getValue("Server.Host").toString();
-    const auto port = static_cast<quint16>(user_settings->getValue("Server.Port").toInt());
+    QString host = user_settings->getValue("Server.Host").toString();
+    auto port = static_cast<quint16>(user_settings->getValue("Server.Port").toInt());
+    // E.g. in Docker, where the server is a neighbour container, not 127.0.0.1
+    if (qEnvironmentVariableIsSet("EMESS_SERVER_HOST")) {
+        host = qEnvironmentVariable("EMESS_SERVER_HOST");
+    }
+    if (qEnvironmentVariableIsSet("EMESS_SERVER_PORT")) {
+        port = static_cast<quint16>(qEnvironmentVariableIntValue("EMESS_SERVER_PORT"));
+    }
     m_session->connectToServer(host, port);
     updateChatHeader();
 }
