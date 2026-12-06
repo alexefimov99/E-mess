@@ -154,3 +154,17 @@ TEST_F(ChatFlowTest, TakesSavedNameAgainAfterLogin) {
 
     EXPECT_EQ(popAs<RegisterAlias>(server.received), RegisterAlias { "alice" });
 }
+
+TEST_F(ChatFlowTest, TakesServerAddressFromEnvironment) {
+    writeSettings(1, {});
+    qputenv("EMESS_SERVER_HOST", "127.0.0.1");
+    qputenv("EMESS_SERVER_PORT", QByteArray::number(server.port()));
+    window = std::make_unique<Widget>();
+    qunsetenv("EMESS_SERVER_HOST");
+    qunsetenv("EMESS_SERVER_PORT");
+
+    session = window->findChild<ServerSession*>();
+    ASSERT_TRUE(session);
+    EXPECT_TRUE(QTest::qWaitFor([this] { return session->isLoggedIn(); }));
+    EXPECT_EQ(session->port(), server.port());
+}
