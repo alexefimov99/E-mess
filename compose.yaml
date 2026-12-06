@@ -1,0 +1,46 @@
+# The server and two messenger clients, alice and bob, on this computer:
+#
+#   docker compose up --build
+#
+# The clients draw into VNC: open localhost:5901 (alice) and localhost:5902 (bob) in any VNC viewer.
+# For normal windows on the desktop add one of the other files:
+#
+#   docker compose -f compose.yaml -f compose.wayland.yaml up --build
+#   docker compose -f compose.yaml -f compose.x11.yaml up --build
+#
+# Each client keeps its key and settings in its own volume, so they are two different users.
+
+include:
+  - ../E-server/compose.yaml
+
+x-client: &client
+  build:
+    context: .
+    additional_contexts:
+      e-protocol: ../E-protocol
+  image: e-mess
+  depends_on:
+    - server
+  environment:
+    EMESS_SERVER_HOST: server
+    QT_QPA_PLATFORM: vnc:size=1000x700
+
+services:
+  alice:
+    <<: *client
+    ports:
+      # Only this computer: Qt's VNC server has no password
+      - "127.0.0.1:5901:5900"
+    volumes:
+      - alice-data:/data
+
+  bob:
+    <<: *client
+    ports:
+      - "127.0.0.1:5902:5900"
+    volumes:
+      - bob-data:/data
+
+volumes:
+  alice-data:
+  bob-data:
