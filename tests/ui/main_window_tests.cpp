@@ -4,6 +4,7 @@
 #include <QTest>
 
 #include "../../src/ui/mainwindow/widget.h"
+#include "../../src/ui/dialogs/profile_dialog.h"
 
 namespace {
 QStringList g_qt_warnings;
@@ -54,6 +55,18 @@ protected:
         message_box->setFocus();
     }
 
+    void clickUserSettingsIcon() {
+        QTest::mouseClick(window.findChild<Sidebar*>("user_settings_sidebar"), Qt::LeftButton);
+    }
+
+    bool chatVisible() const {
+        return window.findChild<ChatsCommon*>()->isVisible();
+    }
+
+    bool settingsClosed() const {
+        return QTest::qWaitFor([this] { return window.findChild<UserSettingsWidget*>() == nullptr; });
+    }
+
     bool sidebarsVisible() const {
         const QList<Sidebar*> sidebars = window.findChildren<Sidebar*>();
         return std::ranges::all_of(sidebars, [](const Sidebar* sidebar) { return sidebar->isVisible(); });
@@ -61,6 +74,32 @@ protected:
 };
 
 using MainWindowDeathTest = MainWindowTest;
+
+TEST_F(MainWindowTest, UserSettingsIcon_ShowsSettingsInSameWindow) {
+    clickUserSettingsIcon();
+
+    const auto* settings = window.findChild<UserSettingsWidget*>();
+    ASSERT_NE(settings, nullptr);
+    EXPECT_TRUE(settings->isVisible());
+    EXPECT_EQ(settings->window(), &window);
+    EXPECT_FALSE(chatVisible());
+}
+
+TEST_F(MainWindowTest, UserSettingsIcon_SecondClickReturnsToChat) {
+    clickUserSettingsIcon();
+    clickUserSettingsIcon();
+
+    EXPECT_TRUE(chatVisible());
+    EXPECT_TRUE(settingsClosed());
+}
+
+TEST_F(MainWindowTest, Escape_ReturnsFromSettingsToChat) {
+    clickUserSettingsIcon();
+    QTest::keyClick(window.findChild<UserSettingsWidget*>(), Qt::Key_Escape);
+
+    EXPECT_TRUE(chatVisible());
+    EXPECT_TRUE(settingsClosed());
+}
 
 TEST_F(MainWindowTest, SidebarIcons_LoadFromResources) {
     for (const Sidebar* sidebar : window.findChildren<Sidebar*>()) {

@@ -33,69 +33,69 @@ public:
 };
 
 TEST_F(DialogTest, Profile_ShowsUserId) {
-    ProfileDialog dialog(&session);
+    UserSettingsWidget widget(&session);
 
-    EXPECT_EQ(dialog.findChild<QLineEdit*>("user_id")->text(), session.userId());
+    EXPECT_EQ(widget.findChild<QLineEdit*>("user_id")->text(), session.userId());
 }
 
 TEST_F(DialogTest, Profile_CreatesInviteLink) {
     ASSERT_TRUE(logIn());
-    ProfileDialog dialog(&session);
+    UserSettingsWidget widget(&session);
 
-    dialog.findChild<QLineEdit*>("alias")->setText("Alice");
-    dialog.findChild<QPushButton*>("create_link")->click();
+    widget.findChild<QLineEdit*>("alias")->setText("Alice");
+    widget.findChild<QPushButton*>("create_link")->click();
     EXPECT_EQ(popAs<RegisterAlias>(server.received), RegisterAlias { "alice" });
     server.send(AliasRegistered { "alice" });
 
-    auto* link_edit = dialog.findChild<QLineEdit*>("link");
+    auto* link_edit = widget.findChild<QLineEdit*>("link");
     ASSERT_TRUE(QTest::qWaitFor([&] { return !link_edit->text().isEmpty(); }));
     EXPECT_EQ(link_edit->text(), link("alice"));
-    EXPECT_TRUE(dialog.findChild<QPushButton*>("copy")->isEnabled());
-    EXPECT_TRUE(dialog.findChild<QLabel*>("message")->text().contains("this computer"));
+    EXPECT_TRUE(widget.findChild<QPushButton*>("copy")->isEnabled());
+    EXPECT_TRUE(widget.findChild<QLabel*>("message")->text().contains("this computer"));
 }
 
 TEST_F(DialogTest, Profile_RejectsInvalidName) {
     ASSERT_TRUE(logIn());
-    ProfileDialog dialog(&session);
+    UserSettingsWidget widget(&session);
 
-    dialog.findChild<QLineEdit*>("alias")->setText("1abc");
-    dialog.findChild<QPushButton*>("create_link")->click();
+    widget.findChild<QLineEdit*>("alias")->setText("1abc");
+    widget.findChild<QPushButton*>("create_link")->click();
 
-    EXPECT_TRUE(dialog.findChild<QLabel*>("message")->text().contains("letters"));
+    EXPECT_TRUE(widget.findChild<QLabel*>("message")->text().contains("letters"));
     EXPECT_FALSE(server.received.pop(100ms));
 }
 
 TEST_F(DialogTest, Profile_NeedsConnectionToCreateLink) {
-    ProfileDialog dialog(&session);
+    UserSettingsWidget widget(&session);
 
-    dialog.findChild<QLineEdit*>("alias")->setText("alice");
-    dialog.findChild<QPushButton*>("create_link")->click();
+    widget.findChild<QLineEdit*>("alias")->setText("alice");
+    widget.findChild<QPushButton*>("create_link")->click();
 
-    EXPECT_TRUE(dialog.findChild<QLabel*>("message")->text().contains("Connect to the server"));
+    EXPECT_TRUE(widget.findChild<QLabel*>("message")->text().contains("Connect to the server"));
 }
 
 TEST_F(DialogTest, Profile_ShowsWhyServerRejectedName) {
     ASSERT_TRUE(logIn());
-    ProfileDialog dialog(&session);
+    UserSettingsWidget widget(&session);
 
     server.send(Error { ErrorCode::ALIAS_TAKEN, "alice" });
 
     EXPECT_TRUE(QTest::qWaitFor([&] {
-        return dialog.findChild<QLabel*>("message")->text().contains("already taken");
+        return widget.findChild<QLabel*>("message")->text().contains("already taken");
     }));
 }
 
 TEST_F(DialogTest, Profile_ConnectsToEnteredServer) {
     ASSERT_TRUE(logIn());
     FakeServer other_server;
-    ProfileDialog dialog(&session);
+    UserSettingsWidget widget(&session);
 
-    dialog.findChild<QLineEdit*>("host")->setText("127.0.0.1");
-    dialog.findChild<QSpinBox*>("port")->setValue(other_server.port());
-    dialog.findChild<QPushButton*>("connect")->click();
+    widget.findChild<QLineEdit*>("host")->setText("127.0.0.1");
+    widget.findChild<QSpinBox*>("port")->setValue(other_server.port());
+    widget.findChild<QPushButton*>("connect")->click();
 
     ASSERT_TRUE(QTest::qWaitFor([&] { return session.isLoggedIn() && session.port() == other_server.port(); }));
-    EXPECT_TRUE(dialog.findChild<QLabel*>("server_status")->text().contains("Connected"));
+    EXPECT_TRUE(widget.findChild<QLabel*>("server_status")->text().contains("Connected"));
 }
 
 TEST_F(DialogTest, OpenLink_RejectsWhatIsNotLink) {
