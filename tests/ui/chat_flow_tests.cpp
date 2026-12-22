@@ -17,7 +17,7 @@ using namespace std::chrono_literals;
 
 
 namespace {
-void writeSettings(const std::uint16_t port, const QString& alias) {
+void writeSettings(const uint16_t port, const QString& alias) {
     MainSettings settings;
     settings.init();
     settings.setValue("Server.Host", "127.0.0.1");

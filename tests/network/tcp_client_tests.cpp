@@ -20,7 +20,7 @@ public:
         .on_disconnected = [this](const std::string& reason) { disconnected.push(reason); },
     } };
 
-    void connectTo(const std::uint16_t port) {
+    void connectTo(const uint16_t port) {
         client.connect("127.0.0.1", port);
         ASSERT_TRUE(connected.pop());
     }

@@ -25,12 +25,10 @@ NetworkClient::NetworkClient(QObject* parent)
 }
 
 NetworkClient::~NetworkClient() {
-    // Stop the network thread while this object is still whole: its callbacks use `this`.
-    // Calls already queued for this object are dropped by Qt when it is destroyed.
     m_client.reset();
 }
 
-void NetworkClient::connectToServer(const QString& host, const quint16 port) {
+void NetworkClient::connectToServer(const QString& host, const int port) {
     m_client->connect(host.toStdString(), port);
 }
 

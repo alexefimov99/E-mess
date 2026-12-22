@@ -102,7 +102,7 @@ void ProfileDialog::connectToServer() {
     }
 
     m_server_status->setText(tr("Connecting..."));
-    m_session->connectToServer(host, static_cast<quint16>(m_port->value()));
+    m_session->connectToServer(host, m_port->value());
 }
 
 void ProfileDialog::createLink() {
@@ -120,7 +120,7 @@ void ProfileDialog::createLink() {
 }
 
 void ProfileDialog::showLink(const QString& alias) {
-    const protocol::InviteLink link { m_session->host().toStdString(), m_session->port(), alias.toStdString() };
+    const protocol::InviteLink link { m_session->host().toStdString(), static_cast<uint16_t>(m_session->port()), alias.toStdString() };
     m_alias->setText(alias);
     m_link->setText(QString::fromStdString(protocol::toString(link)));
     m_copy->setEnabled(true);

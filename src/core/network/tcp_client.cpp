@@ -26,12 +26,11 @@ TcpClient::TcpClient(Callbacks callbacks)
     , m_thread([this] { m_io_context.run(); }) {}
 
 TcpClient::~TcpClient() {
-    // Drop all pending operations and wait for the network thread to finish
     m_io_context.stop();
     m_thread.join();
 }
 
-void TcpClient::connect(std::string host, const std::uint16_t port) {
+void TcpClient::connect(std::string host, const uint16_t port) {
     asio::co_spawn(m_io_context, doConnect(std::move(host), port), asio::detached);
 }
 
@@ -71,7 +70,7 @@ bool TcpClient::isConnected() const {
     return m_state == State::CONNECTED;
 }
 
-asio::awaitable<void> TcpClient::doConnect(std::string host, const std::uint16_t port) {
+asio::awaitable<void> TcpClient::doConnect(std::string host, const uint16_t port) {
     if (m_state != State::DISCONNECTED) {
         co_return;
     }
@@ -115,7 +114,8 @@ asio::awaitable<void> TcpClient::doConnect(std::string host, const std::uint16_t
 }
 
 void TcpClient::setDisconnected(const boost::system::error_code& error) {
-    const std::string reason = error && !m_disconnect_requested ? error.message() : "Disconnected by client";
+    const std::string reason =
+        error && !m_disconnect_requested ? error.message() : "Disconnected by client";
 
     m_connection.reset();
     m_disconnect_requested = false;

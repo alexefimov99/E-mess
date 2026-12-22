@@ -25,21 +25,18 @@ public:
     explicit ServerSession(const protocol::KeyPair& key_pair, QObject* parent = nullptr);
 
     // Switches to another server if connected to one already
-    void connectToServer(const QString& host, quint16 port);
+    void connectToServer(const QString& host, int port);
     void disconnectFromServer();
 
     bool isLoggedIn() const;
     QString host() const;
-    quint16 port() const;
+    int port() const;
     QString userId() const;
     // The invite link name the server has confirmed during this session
     QString alias() const;
 
-    // false if not logged in, the id is broken or the text is too long
     bool sendMessage(const QString& user_id, const QString& text);
-    // false if not logged in. The answer comes as aliasRegistered() or aliasRejected()
     bool registerAlias(const QString& alias);
-    // false if not logged in. The answer comes as aliasResolved() or aliasNotFound()
     bool resolveAlias(const QString& alias);
 
 signals:
@@ -63,13 +60,11 @@ private:
     NetworkClient* m_network;
 
     QString m_host;
-    quint16 m_port = 0;
+    int m_port = 0;
     QString m_alias;
     bool m_logged_in = false;
     bool m_connecting = false;
-    // Set while switching servers: connect to m_host once the old connection is closed
     bool m_reconnect_pending = false;
-    // Overrides the transport's reason when we close the connection ourselves
     QString m_drop_reason;
 };
 

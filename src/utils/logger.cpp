@@ -53,9 +53,9 @@ std::string Logger::generateFileName() {
     return filename.str();
 }
 
-std::pair<std::filesystem::path, std::uintmax_t> Logger::GetLatestFileInfo() {
+std::pair<std::filesystem::path, uintmax_t> Logger::GetLatestFileInfo() {
     std::filesystem::path latest_file;
-    std::uintmax_t file_size = 0;
+    uintmax_t file_size = 0;
     std::time_t latest_time_access = LONG_MIN;
 
     for (const auto& entry : std::filesystem::directory_iterator(getLogPath())) {
@@ -76,7 +76,7 @@ std::pair<std::filesystem::path, std::uintmax_t> Logger::GetLatestFileInfo() {
 }
 
 void Logger::writeInFile(const std::stringstream& log_message) {
-    static constexpr std::uint32_t FIVE_MBYTES = 5 /** 1024*/ * 1024;
+    static constexpr uint32_t FIVE_MBYTES = 5 /** 1024*/ * 1024;
     const auto [latest_file, file_size] = GetLatestFileInfo();
     const bool file_size_exceeded = file_size > FIVE_MBYTES;
     if (getFilename().empty() || file_size_exceeded) {

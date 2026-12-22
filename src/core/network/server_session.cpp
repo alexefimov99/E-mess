@@ -21,14 +21,12 @@ ServerSession::ServerSession(const protocol::KeyPair& key_pair, QObject* parent)
     connect(m_network, &NetworkClient::disconnected, this, &ServerSession::onDisconnected);
 }
 
-void ServerSession::connectToServer(const QString& host, const quint16 port) {
+void ServerSession::connectToServer(const QString& host, const int port) {
     m_host = host;
     m_port = port;
-    // From now on requests must not go to the old server
     m_logged_in = false;
     m_alias.clear();
     if (m_connecting || m_network->isConnected()) {
-        // The new connection starts in onDisconnected(), when the old one is closed
         m_reconnect_pending = true;
         m_network->disconnectFromServer();
         return;
@@ -51,7 +49,7 @@ QString ServerSession::host() const {
     return m_host;
 }
 
-quint16 ServerSession::port() const {
+int ServerSession::port() const {
     return m_port;
 }
 
@@ -103,7 +101,7 @@ void ServerSession::onFrame(const QByteArray& frame) {
                 dropConnection(tr("The server uses another version of the protocol"));
                 return;
             }
-            // Signing the nonce proves that we own the secret key of our id
+
             const protocol::Signature signature = m_key_pair.sign(protocol::authData(challenge.nonce));
             send(protocol::Auth { m_key_pair.userId(), signature });
         },

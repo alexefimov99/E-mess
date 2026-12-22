@@ -78,7 +78,7 @@ private:
     [[nodiscard]] std::filesystem::path getLogPath();
     std::string getFilename(const std::string& new_name = "");
     [[nodiscard]] std::string generateFileName();
-    [[nodiscard]] std::pair<std::filesystem::path, std::uintmax_t> GetLatestFileInfo();
+    [[nodiscard]] std::pair<std::filesystem::path, uintmax_t> GetLatestFileInfo();
 
     void writeMessage(const std::stringstream& log_message);
     void writeInFile(const std::stringstream& log_message);

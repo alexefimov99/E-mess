@@ -62,13 +62,17 @@ private:
 
 private:
     void createGeneralWidget();
+
     void initSidebars();
     void initShortcuts();
-    void loadData();
     void initNetwork();
+    void loadData();
+
     // void updateConnectionStatus();
+
     void showProfileDialog();
     void showOpenLinkDialog();
+
     void startChat(const QString& user_id, const QString& name);
     void updateChatHeader();
 

@@ -19,8 +19,7 @@ public:
     explicit NetworkClient(QObject* parent = nullptr);
     ~NetworkClient() override;
 
-    void connectToServer(const QString& host, quint16 port);
-    // false if there is no connection or the message is too large
+    void connectToServer(const QString& host, int port);
     bool sendMessage(const QByteArray& message);
     void disconnectFromServer();
 
@@ -32,7 +31,6 @@ signals:
     void disconnected(const QString& reason);
 
 private:
-    // A pointer keeps Boost.Asio headers out of every file that includes this one
     std::unique_ptr<TcpClient> m_client;
 };
 
