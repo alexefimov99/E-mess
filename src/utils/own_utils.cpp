@@ -1,6 +1,8 @@
 #include "own_utils.h"
 
 #include <ctime>
+#include <iomanip>
+#include <sstream>
 #include <QApplication>
 
 #include "../ui/sidebar/sidebar.h"
@@ -69,7 +71,11 @@ namespace TimeUtils {
         std::time_t time = std::chrono::system_clock::to_time_t(curr_timestamp);
 
         std::tm tm;
+#ifdef _WIN32
+        localtime_s(&tm, &time);
+#else
         localtime_r(&time, &tm);
+#endif
 
         std::ostringstream oss;
         oss << std::put_time(&tm, formatPattern(format));
