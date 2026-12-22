@@ -27,7 +27,9 @@ TEST_F(IdentityStorageTest, CreatesKeyFileOnFirstLaunch) {
 
     ASSERT_TRUE(identity) << identity.error();
     EXPECT_EQ(fs::file_size(file), sizeof(protocol::Seed));
+#ifndef _WIN32
     EXPECT_EQ(fs::status(file).permissions() & fs::perms::all, fs::perms::owner_read | fs::perms::owner_write);
+#endif
     EXPECT_FALSE(fs::exists(file.string() + ".tmp"));
 }
 
