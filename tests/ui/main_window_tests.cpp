@@ -1,8 +1,10 @@
 #include <gtest/gtest.h>
 #include <QLabel>
+#include <QScrollArea>
 #include <QTest>
 
 #include "../../src/ui/mainwindow/widget.h"
+#include "../../src/ui/dialogs/profile_dialog.h"
 
 namespace {
 QStringList g_qt_warnings;
@@ -13,9 +15,13 @@ void collectQtWarnings(QtMsgType type, const QMessageLogContext&, const QString&
     }
 }
 
-void sendMessage(UserMessageBox* message_box, const QString& text) {
-    QTest::keyClicks(message_box, text);
-    QTest::keyClick(message_box, Qt::Key_Return);
+void addMessages(ChatsCommon* chat) {
+    chat->messageSending("hello");
+    chat->messageReceiving("hi");
+}
+
+QList<QLabel*> messageLabels(ChatsCommon* chat) {
+    return chat->findChild<QScrollArea*>()->widget()->findChildren<QLabel*>();
 }
 }  // namespace
 
@@ -25,7 +31,7 @@ TEST(MainWindowLayoutTest, NoLayoutWarnings) {
     {
         Widget window;
         window.show();
-        sendMessage(window.findChild<UserMessageBox*>(), "hello");
+        addMessages(window.findChild<ChatsCommon*>());
     }
     qInstallMessageHandler(previous_handler);
 
@@ -49,6 +55,18 @@ protected:
         message_box->setFocus();
     }
 
+    void clickUserSettingsIcon() {
+        QTest::mouseClick(window.findChild<Sidebar*>("user_settings_sidebar"), Qt::LeftButton);
+    }
+
+    bool chatVisible() const {
+        return window.findChild<ChatsCommon*>()->isVisible();
+    }
+
+    bool settingsClosed() const {
+        return QTest::qWaitFor([this] { return window.findChild<UserSettingsWidget*>() == nullptr; });
+    }
+
     bool sidebarsVisible() const {
         const QList<Sidebar*> sidebars = window.findChildren<Sidebar*>();
         return std::ranges::all_of(sidebars, [](const Sidebar* sidebar) { return sidebar->isVisible(); });
@@ -56,6 +74,32 @@ protected:
 };
 
 using MainWindowDeathTest = MainWindowTest;
+
+TEST_F(MainWindowTest, UserSettingsIcon_ShowsSettingsInSameWindow) {
+    clickUserSettingsIcon();
+
+    const auto* settings = window.findChild<UserSettingsWidget*>();
+    ASSERT_NE(settings, nullptr);
+    EXPECT_TRUE(settings->isVisible());
+    EXPECT_EQ(settings->window(), &window);
+    EXPECT_FALSE(chatVisible());
+}
+
+TEST_F(MainWindowTest, UserSettingsIcon_SecondClickReturnsToChat) {
+    clickUserSettingsIcon();
+    clickUserSettingsIcon();
+
+    EXPECT_TRUE(chatVisible());
+    EXPECT_TRUE(settingsClosed());
+}
+
+TEST_F(MainWindowTest, Escape_ReturnsFromSettingsToChat) {
+    clickUserSettingsIcon();
+    QTest::keyClick(window.findChild<UserSettingsWidget*>(), Qt::Key_Escape);
+
+    EXPECT_TRUE(chatVisible());
+    EXPECT_TRUE(settingsClosed());
+}
 
 TEST_F(MainWindowTest, SidebarIcons_LoadFromResources) {
     for (const Sidebar* sidebar : window.findChildren<Sidebar*>()) {
@@ -66,12 +110,12 @@ TEST_F(MainWindowTest, SidebarIcons_LoadFromResources) {
 }
 
 TEST_F(MainWindowTest, MessageLabels_FollowWindowWidth) {
-    sendMessage(message_box, "hello");
+    addMessages(window.findChild<ChatsCommon*>());
 
     window.resize(1000, 600);
     ASSERT_TRUE(QTest::qWaitFor([this] { return window.width() == 1000; }));
 
-    const QList<QLabel*> labels = window.findChild<ChatsCommon*>()->findChildren<QLabel*>();
+    const QList<QLabel*> labels = messageLabels(window.findChild<ChatsCommon*>());
     ASSERT_FALSE(labels.isEmpty());
     for (const QLabel* label : labels) {
         EXPECT_EQ(label->width(), 1000 - 100 - 30);

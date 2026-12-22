@@ -10,8 +10,13 @@
 #include <QTimer>
 #include <QPropertyAnimation>
 
+#include <optional>
+
 class Settings;
 class NotificationManager;
+class ServerSession;
+class QStackedWidget;
+class UserSettingsWidget;
 
 
 QT_BEGIN_NAMESPACE
@@ -42,23 +47,45 @@ private:
     Sidebar* m_user_settings_sidebar;
     // QTimer* m_auto_hide_timer;
 
+    QStackedWidget* m_pages;
     ChatsCommon* m_common_elements;
+    UserSettingsWidget* m_user_settings_widget = nullptr;
 
     Settings* contact_settings;
     Settings* user_settings;
 
     NotificationManager* notifier;
 
+    ServerSession* m_session = nullptr;
+
+    struct ChatPeer {
+        QString user_id;
+        QString name;
+    };
+    std::optional<ChatPeer> m_peer;
+
 private:
     void createGeneralWidget();
+
     void initSidebars();
     void initShortcuts();
+    void initNetwork();
     void loadData();
+
     // void updateConnectionStatus();
+
+    void showUserSettingsWidget();
+    void showChat();
+    void showOpenLinkDialog();
+
+    void startChat(const QString& user_id, const QString& name);
+    void updateChatHeader();
 
     void keyReleaseEvent(QKeyEvent* key_event) override;
 
 private slots:
-    // void onMessageReceived(const QByteArray &data);
+    void onLoggedIn();
+    void onMessageSubmitted(const QString& text);
+    void onMessageReceived(const QString& from_user_id, const QString& from_alias, const QString& text);
 };
 #endif  // WIDGET_H

@@ -6,6 +6,10 @@
 #include <string>
 #include <string_view>
 #include <filesystem>
+#include <memory>
+#include <mutex>
+#include <sstream>
+#include <utility>
 
 
 class Logger
@@ -64,6 +68,8 @@ private:
 
     std::string_view m_log_dir;
 
+    std::mutex m_mutex;
+
 private:
     explicit Logger(const Level level);
 
@@ -71,9 +77,8 @@ private:
     [[nodiscard]] std::filesystem::path getCurrPath();
     [[nodiscard]] std::filesystem::path getLogPath();
     std::string getFilename(const std::string& new_name = "");
-    // TODO: update this method for multiply thread
     [[nodiscard]] std::string generateFileName();
-    [[nodiscard]] std::pair<std::filesystem::path, std::uintmax_t> GetLatestFileInfo();
+    [[nodiscard]] std::pair<std::filesystem::path, uintmax_t> GetLatestFileInfo();
 
     void writeMessage(const std::stringstream& log_message);
     void writeInFile(const std::stringstream& log_message);

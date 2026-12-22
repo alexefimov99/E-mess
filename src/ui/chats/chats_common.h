@@ -9,12 +9,16 @@
 #include <QResizeEvent>
 #include <QScrollArea>
 
+class QLabel;
 
 class ChatsCommon : public QWidget {
     Q_OBJECT
 public:
     ChatsCommon(QWidget* parent = nullptr);
     ~ChatsCommon();
+
+    void setHeaderText(const QString& text);
+    void setDraft(const QString& text);
 
     // constexpr int getTextEditSize() const {
     //     return TEXT_EDIT_SIZE;
@@ -36,6 +40,7 @@ private:
     static constexpr int m_TEXT_EDIT_SIZE = 75;
 
     QVBoxLayout* m_layout;
+    QLabel* m_header;
 
     QScrollArea* m_scroll_area;
     QWidget*     m_scroll_widget;
@@ -52,6 +57,9 @@ private:
 public slots:
     void messageSending(const QString& message);
     void messageReceiving(const QString& message);
+
+signals:
+    void messageSubmitted(const QString& message);
 };
 
 #endif  // CHATS_COMMON_H

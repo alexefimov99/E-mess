@@ -30,8 +30,9 @@ void UserMessageBox::keyPressEvent(QKeyEvent* key_event) {
         return;
     }
 
-    if (!toPlainText().trimmed().isEmpty()) {
-        emit sendMessage(toPlainText());
+    const QString message = toPlainText();
+    if (!message.trimmed().isEmpty()) {
         clear();
+        emit sendMessage(message);
     }
 }

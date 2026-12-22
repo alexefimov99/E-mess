@@ -1,7 +1,10 @@
 #include "own_utils.h"
 
 #include <ctime>
+#include <iomanip>
+#include <sstream>
 #include <QApplication>
+#include <QDir>
 
 #include "../ui/sidebar/sidebar.h"
 #include "../utils/logger.h"
@@ -44,7 +47,7 @@ namespace Utils {
             curr_path = std::filesystem::current_path() / dir;
         } catch(const std::filesystem::filesystem_error& err) {
             logger->warning("Can't take path to application. Check rights");
-            curr_path = std::filesystem::path("/home") / dir; // TODO: Update also for win
+            curr_path = std::filesystem::path(QDir::homePath().toStdU16String()) / dir;
         }
 
         return curr_path;
@@ -69,7 +72,11 @@ namespace TimeUtils {
         std::time_t time = std::chrono::system_clock::to_time_t(curr_timestamp);
 
         std::tm tm;
+#ifdef _WIN32
+        localtime_s(&tm, &time);
+#else
         localtime_r(&time, &tm);
+#endif
 
         std::ostringstream oss;
         oss << std::put_time(&tm, formatPattern(format));

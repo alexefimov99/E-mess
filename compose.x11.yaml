@@ -1,0 +1,20 @@
+# Normal windows on an X11 desktop (or through XWayland). First let containers
+# running as your user draw on the X server:
+#
+#   xhost +SI:localuser:$(id -un)
+
+x-x11: &x11
+  environment:
+    QT_QPA_PLATFORM: xcb
+    DISPLAY: ${DISPLAY:-:0}
+    # Shared memory doesn't cross the container boundary
+    QT_XCB_NO_MITSHM: "1"
+  volumes:
+    - /tmp/.X11-unix:/tmp/.X11-unix:ro
+  ports: !reset []
+
+services:
+  alice:
+    <<: *x11
+  bob:
+    <<: *x11

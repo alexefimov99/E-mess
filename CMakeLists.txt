@@ -22,6 +22,25 @@ if(NOT Boost_FOUND)
     message(FATAL_ERROR "Boost not found! Install: sudo apt install libboost-all-dev")
 endif()
 
+find_package(Threads REQUIRED)
+
+set(E_PROTOCOL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../E-protocol" CACHE PATH
+    "E-protocol sources: the code shared by the client and the server")
+set(E_PROTOCOL_GIT_TAG "main" CACHE STRING "E-protocol version to download when E_PROTOCOL_DIR has no sources")
+if(EXISTS "${E_PROTOCOL_DIR}/CMakeLists.txt")
+    add_subdirectory(${E_PROTOCOL_DIR} ${CMAKE_CURRENT_BINARY_DIR}/E-protocol)
+else()
+    message(STATUS "No E-protocol in ${E_PROTOCOL_DIR}, downloading ${E_PROTOCOL_GIT_TAG} from GitHub")
+    include(FetchContent)
+    FetchContent_Declare(
+        e_protocol
+        GIT_REPOSITORY https://github.com/alexefimov99/E-protocol.git
+        GIT_TAG        ${E_PROTOCOL_GIT_TAG}
+        GIT_SHALLOW    TRUE
+    )
+    FetchContent_MakeAvailable(e_protocol)
+endif()
+
 find_package(OpenSSL REQUIRED)
 if (NOT OpenSSL_FOUND)
     message(FATAL_ERROR "OpenSSL not found! Install: sudo apt install openssl")
@@ -41,8 +60,20 @@ set(PROJECT_SOURCES
     src/ui/chats/user_message_box.cpp
     src/ui/chats/user_message_box.h
 
-    src/core/network/tcp_connection.cpp
-    src/core/network/tcp_connection.h
+    src/ui/dialogs/open_link_dialog.cpp
+    src/ui/dialogs/open_link_dialog.h
+    src/ui/dialogs/profile_dialog.cpp
+    src/ui/dialogs/profile_dialog.h
+
+    src/core/network/network_client.cpp
+    src/core/network/network_client.h
+    src/core/network/server_session.cpp
+    src/core/network/server_session.h
+    src/core/network/tcp_client.cpp
+    src/core/network/tcp_client.h
+
+    src/core/identity/identity_storage.cpp
+    src/core/identity/identity_storage.h
 
     src/core/notifications/notification_manager.cpp
     src/core/notifications/notification_manager.h
@@ -74,9 +105,11 @@ target_include_directories(${PROJECT_NAME}_lib PUBLIC
 )
 
 target_link_libraries(${PROJECT_NAME}_lib PUBLIC
+    E-protocol
     Qt6::Widgets
     Qt6::Network
     ${Boost_LIBRARIES}
+    Threads::Threads
     OpenSSL::SSL
     OpenSSL::Crypto
 )
@@ -109,9 +142,16 @@ if(BUILD_TESTS)
 
     set(TEST_SOURCES
         tests/main_tests.cpp
+        tests/network/server_session_tests.cpp
+        tests/identity/identity_storage_tests.cpp
+        tests/network/network_client_tests.cpp
+        tests/network/tcp_client_tests.cpp
         tests/settings/settings_tests.cpp
+        tests/ui/chat_flow_tests.cpp
+        tests/ui/dialogs_tests.cpp
         tests/ui/main_window_tests.cpp
         tests/ui/user_message_box_tests.cpp
+        tests/utils/logger_tests.cpp
         tests/utils/time_utils_tests.cpp
     )
 

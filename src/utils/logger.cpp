@@ -53,14 +53,13 @@ std::string Logger::generateFileName() {
     return filename.str();
 }
 
-std::pair<std::filesystem::path, std::uintmax_t> Logger::GetLatestFileInfo() {
+std::pair<std::filesystem::path, uintmax_t> Logger::GetLatestFileInfo() {
     std::filesystem::path latest_file;
-    std::uintmax_t file_size = 0;
+    uintmax_t file_size = 0;
     std::time_t latest_time_access = LONG_MIN;
 
     for (const auto& entry : std::filesystem::directory_iterator(getLogPath())) {
         if (entry.is_regular_file()) {
-            // TODO: Why is it negative time?
             const auto write_time = entry.last_write_time();
             const auto time_since_epoch = write_time.time_since_epoch();
             const auto seconds_since_epoch = std::chrono::duration_cast<std::chrono::seconds>(time_since_epoch).count();
@@ -77,7 +76,7 @@ std::pair<std::filesystem::path, std::uintmax_t> Logger::GetLatestFileInfo() {
 }
 
 void Logger::writeInFile(const std::stringstream& log_message) {
-    static constexpr std::uint32_t FIVE_MBYTES = 5 /** 1024*/ * 1024;
+    static constexpr uint32_t FIVE_MBYTES = 5 /** 1024*/ * 1024;
     const auto [latest_file, file_size] = GetLatestFileInfo();
     const bool file_size_exceeded = file_size > FIVE_MBYTES;
     if (getFilename().empty() || file_size_exceeded) {
@@ -95,6 +94,7 @@ void Logger::writeInFile(const std::stringstream& log_message) {
 }
 
 void Logger::writeMessage(const std::stringstream& log_message) {
+    const std::lock_guard lock(m_mutex);
     std::cout << log_message.str() << std::endl;
 
     if (!std::filesystem::directory_entry(getLogPath()).is_directory()) {

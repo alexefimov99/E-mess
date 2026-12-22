@@ -1,0 +1,16 @@
+# Normal windows on a Wayland desktop: the clients use the session's Wayland socket.
+# The containers run as uid 1000, which has to be the uid of the desktop user.
+
+x-wayland: &wayland
+  environment:
+    QT_QPA_PLATFORM: wayland
+    WAYLAND_DISPLAY: ${WAYLAND_DISPLAY:-wayland-0}
+  volumes:
+    - ${XDG_RUNTIME_DIR:-/run/user/1000}/${WAYLAND_DISPLAY:-wayland-0}:/run/user/1000/${WAYLAND_DISPLAY:-wayland-0}
+  ports: !reset []
+
+services:
+  alice:
+    <<: *wayland
+  bob:
+    <<: *wayland
