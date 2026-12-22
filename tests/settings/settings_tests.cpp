@@ -3,20 +3,37 @@
 
 #include <fstream>
 
+#include <QLocale>
+
 class SettingsTest : public ::testing::Test {
 public:
     MainSettings main_settings;
 
 protected:
     void SetUp() override {
+        QLocale::setDefault(QLocale(QLocale::English));
         main_settings = MainSettings();
         main_settings.resetToDefaults();
     }
 
     void TearDown() override {
-
+        QLocale::setDefault(QLocale::system());
     }
 };
+
+TEST_F(SettingsTest, DefaultLanguage_FollowsLocale) {
+    QLocale::setDefault(QLocale(QLocale::Russian));
+    main_settings.resetToDefaults();
+
+    EXPECT_EQ(main_settings.getValue("Language").toString(), "ru");
+}
+
+TEST_F(SettingsTest, DefaultLanguage_IsEnglish_ForUnsupportedLanguage) {
+    QLocale::setDefault(QLocale(QLocale::German));
+    main_settings.resetToDefaults();
+
+    EXPECT_EQ(main_settings.getValue("Language").toString(), "en");
+}
 
 TEST_F(SettingsTest, GetValue_ReturnsCorrectValue) {
     EXPECT_EQ(main_settings.getValue("Theme").toString(), "default");
