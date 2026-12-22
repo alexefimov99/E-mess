@@ -138,6 +138,7 @@ if(BUILD_TESTS)
         tests/ui/dialogs_tests.cpp
         tests/ui/main_window_tests.cpp
         tests/ui/user_message_box_tests.cpp
+        tests/utils/logger_tests.cpp
         tests/utils/time_utils_tests.cpp
     )
 
