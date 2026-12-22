@@ -26,7 +26,20 @@ find_package(Threads REQUIRED)
 
 set(E_PROTOCOL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../E-protocol" CACHE PATH
     "E-protocol sources: the code shared by the client and the server")
-add_subdirectory(${E_PROTOCOL_DIR} ${CMAKE_CURRENT_BINARY_DIR}/E-protocol)
+set(E_PROTOCOL_GIT_TAG "main" CACHE STRING "E-protocol version to download when E_PROTOCOL_DIR has no sources")
+if(EXISTS "${E_PROTOCOL_DIR}/CMakeLists.txt")
+    add_subdirectory(${E_PROTOCOL_DIR} ${CMAKE_CURRENT_BINARY_DIR}/E-protocol)
+else()
+    message(STATUS "No E-protocol in ${E_PROTOCOL_DIR}, downloading ${E_PROTOCOL_GIT_TAG} from GitHub")
+    include(FetchContent)
+    FetchContent_Declare(
+        e_protocol
+        GIT_REPOSITORY https://github.com/alexefimov99/E-protocol.git
+        GIT_TAG        ${E_PROTOCOL_GIT_TAG}
+        GIT_SHALLOW    TRUE
+    )
+    FetchContent_MakeAvailable(e_protocol)
+endif()
 
 find_package(OpenSSL REQUIRED)
 if (NOT OpenSSL_FOUND)
