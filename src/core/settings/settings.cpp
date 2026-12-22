@@ -4,6 +4,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QMap>
 #include <QTextStream>
 
@@ -29,6 +30,10 @@ QJsonObject mergeWithDefaults(const QJsonObject& defaults, const QJsonObject& cu
     }
 
     return result;
+}
+
+QString systemLanguage() {
+    return QLocale().language() == QLocale::Russian ? "ru" : "en";
 }
 }  // namespace
 
@@ -197,7 +202,7 @@ QJsonObject MainSettings::createDefaultSettings() const {
     root["Sound"]        = sound;
     // root["Video"]        = video;
     root["Theme"]            = "default";
-    root["Language"]         = "en"; // TODO: getSystemLanguage();
+    root["Language"]         = systemLanguage();
     // TODO: Memory limit for all chats. Exceeding the limit starts to remove old messages
     // Also should to transfer it to contact settings
     root["ChatMemoryLimit"]  = 1 * 1024 * 1024/* * 1024*/;  // TODO: uncomment it // 1GB
