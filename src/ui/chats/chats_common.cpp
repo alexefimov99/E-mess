@@ -122,7 +122,7 @@ void ChatsCommon::messageReceiving(const QString& message) {
 }
 
 int ChatsCommon::messageLabelWidth() const {
-    return parentWidget()->width() - m_MESSAGE_INDENT.width() - m_DEFAULT_INDENT;
+    return window()->width() - m_MESSAGE_INDENT.width() - m_DEFAULT_INDENT;
 }
 
 void ChatsCommon::resizeEvent(QResizeEvent* event) {
@@ -131,7 +131,7 @@ void ChatsCommon::resizeEvent(QResizeEvent* event) {
         return;
     }
 
-    m_scroll_widget->setFixedWidth(parentWidget()->width() - m_DEFAULT_INDENT);
+    m_scroll_widget->setFixedWidth(window()->width() - m_DEFAULT_INDENT);
     for (QLabel* label : m_scroll_widget->findChildren<QLabel*>()) {
         label->setFixedWidth(messageLabelWidth());
     }

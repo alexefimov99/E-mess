@@ -16,8 +16,8 @@
 #include <QSpinBox>
 
 
-ProfileDialog::ProfileDialog(ServerSession* session, QWidget* parent)
-    : QDialog(parent)
+UserSettingsWidget::UserSettingsWidget(ServerSession* session, QWidget* parent)
+    : QWidget(parent)
     , m_session(session) {
     setWindowTitle(tr("Profile"));
     setMinimumWidth(520);
@@ -73,17 +73,17 @@ ProfileDialog::ProfileDialog(ServerSession* session, QWidget* parent)
     layout->addRow(tr("Invite link"), link_row);
     layout->addRow(m_message);
 
-    connect(connect_button, &QPushButton::clicked, this, &ProfileDialog::connectToServer);
-    connect(create_button, &QPushButton::clicked, this, &ProfileDialog::createLink);
-    connect(m_alias, &QLineEdit::returnPressed, this, &ProfileDialog::createLink);
+    connect(connect_button, &QPushButton::clicked, this, &UserSettingsWidget::connectToServer);
+    connect(create_button, &QPushButton::clicked, this, &UserSettingsWidget::createLink);
+    connect(m_alias, &QLineEdit::returnPressed, this, &UserSettingsWidget::createLink);
     connect(m_copy, &QPushButton::clicked, this, [this] {
         QGuiApplication::clipboard()->setText(m_link->text());
         m_message->setText(tr("The link is copied"));
     });
 
-    connect(m_session, &ServerSession::loggedIn, this, &ProfileDialog::updateServerStatus);
-    connect(m_session, &ServerSession::disconnected, this, &ProfileDialog::updateServerStatus);
-    connect(m_session, &ServerSession::aliasRegistered, this, &ProfileDialog::showLink);
+    connect(m_session, &ServerSession::loggedIn, this, &UserSettingsWidget::updateServerStatus);
+    connect(m_session, &ServerSession::disconnected, this, &UserSettingsWidget::updateServerStatus);
+    connect(m_session, &ServerSession::aliasRegistered, this, &UserSettingsWidget::showLink);
     connect(m_session, &ServerSession::aliasRejected, this, [this](const QString&, const QString& reason) {
         m_message->setText(reason);
     });
@@ -94,7 +94,7 @@ ProfileDialog::ProfileDialog(ServerSession* session, QWidget* parent)
     }
 }
 
-void ProfileDialog::connectToServer() {
+void UserSettingsWidget::connectToServer() {
     const QString host = m_host->text().trimmed();
     if (host.isEmpty()) {
         m_server_status->setText(tr("Enter the server address"));
@@ -105,7 +105,7 @@ void ProfileDialog::connectToServer() {
     m_session->connectToServer(host, m_port->value());
 }
 
-void ProfileDialog::createLink() {
+void UserSettingsWidget::createLink() {
     const std::optional<std::string> alias = protocol::normalizeAlias(m_alias->text().trimmed().toStdString());
     if (!alias) {
         m_message->setText(tr("Use 3-32 latin letters, digits, '_' or '-', starting with a letter"));
@@ -119,7 +119,7 @@ void ProfileDialog::createLink() {
     m_message->clear();
 }
 
-void ProfileDialog::showLink(const QString& alias) {
+void UserSettingsWidget::showLink(const QString& alias) {
     const protocol::InviteLink link { m_session->host().toStdString(), static_cast<uint16_t>(m_session->port()), alias.toStdString() };
     m_alias->setText(alias);
     m_link->setText(QString::fromStdString(protocol::toString(link)));
@@ -134,7 +134,7 @@ void ProfileDialog::showLink(const QString& alias) {
     }
 }
 
-void ProfileDialog::updateServerStatus() {
+void UserSettingsWidget::updateServerStatus() {
     m_server_status->setText(m_session->isLoggedIn()
                                  ? tr("Connected to %1:%2").arg(m_session->host()).arg(m_session->port())
                                  : tr("Not connected"));

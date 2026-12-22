@@ -15,6 +15,8 @@
 class Settings;
 class NotificationManager;
 class ServerSession;
+class QStackedWidget;
+class UserSettingsWidget;
 
 
 QT_BEGIN_NAMESPACE
@@ -45,7 +47,9 @@ private:
     Sidebar* m_user_settings_sidebar;
     // QTimer* m_auto_hide_timer;
 
+    QStackedWidget* m_pages;
     ChatsCommon* m_common_elements;
+    UserSettingsWidget* m_user_settings_widget = nullptr;
 
     Settings* contact_settings;
     Settings* user_settings;
@@ -70,7 +74,8 @@ private:
 
     // void updateConnectionStatus();
 
-    void showProfileDialog();
+    void showUserSettingsWidget();
+    void showChat();
     void showOpenLinkDialog();
 
     void startChat(const QString& user_id, const QString& name);

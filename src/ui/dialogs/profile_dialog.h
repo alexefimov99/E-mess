@@ -1,7 +1,7 @@
 #ifndef PROFILE_DIALOG_H
 #define PROFILE_DIALOG_H
 
-#include <QDialog>
+#include <QWidget>
 
 class QLabel;
 class QLineEdit;
@@ -10,10 +10,10 @@ class QSpinBox;
 class ServerSession;
 
 
-class ProfileDialog : public QDialog {
+class UserSettingsWidget : public QWidget {
     Q_OBJECT
 public:
-    explicit ProfileDialog(ServerSession* session, QWidget* parent = nullptr);
+    explicit UserSettingsWidget(ServerSession* session, QWidget* parent = nullptr);
 
 private:
     void connectToServer();

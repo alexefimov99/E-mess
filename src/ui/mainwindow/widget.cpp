@@ -11,6 +11,7 @@
 
 #include <QMouseEvent>
 #include <QShortcut>
+#include <QStackedWidget>
 
 
 Widget::Widget(QWidget *parent)
@@ -29,7 +30,7 @@ Widget::Widget(QWidget *parent)
     loadData();
     initNetwork();
 
-    m_main_layout->addWidget(m_common_elements);
+    m_main_layout->addWidget(m_pages);
 
     notifier = new NotificationManager(this);
 }
@@ -53,7 +54,9 @@ Widget::~Widget() {
 // }
 
 void Widget::createGeneralWidget() {
-    m_common_elements = new ChatsCommon(this);
+    m_pages = new QStackedWidget(this);
+    m_common_elements = new ChatsCommon(m_pages);
+    m_pages->addWidget(m_common_elements);
 }
 
 void Widget::initSidebars() {
@@ -125,7 +128,7 @@ void Widget::initNetwork() {
     });
 
     connect(m_common_elements, &ChatsCommon::messageSubmitted, this, &Widget::onMessageSubmitted);
-    connect(m_user_settings_sidebar, &Sidebar::clicked, this, &Widget::showProfileDialog);
+    connect(m_user_settings_sidebar, &Sidebar::clicked, this, &Widget::showUserSettingsWidget);
     connect(m_contact_list_sidebar, &Sidebar::clicked, this, &Widget::showOpenLinkDialog);
 
     QString host = user_settings->getValue("Server.Host").toString();
@@ -141,14 +144,28 @@ void Widget::initNetwork() {
     updateChatHeader();
 }
 
-void Widget::showProfileDialog() {
+void Widget::showUserSettingsWidget() {
     if (!m_session) {
         return;
     }
 
-    auto* dialog = new ProfileDialog(m_session, this);
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->open();
+    if (m_user_settings_widget) {
+        showChat();
+        return;
+    }
+
+    m_user_settings_widget = new UserSettingsWidget(m_session, m_pages);
+    m_pages->addWidget(m_user_settings_widget);
+    m_pages->setCurrentWidget(m_user_settings_widget);
+}
+
+void Widget::showChat() {
+    if (m_user_settings_widget) {
+        m_pages->removeWidget(m_user_settings_widget);
+        m_user_settings_widget->deleteLater();
+        m_user_settings_widget = nullptr;
+    }
+    m_pages->setCurrentWidget(m_common_elements);
 }
 
 void Widget::showOpenLinkDialog() {
@@ -164,6 +181,7 @@ void Widget::showOpenLinkDialog() {
 
 void Widget::startChat(const QString& user_id, const QString& name) {
     m_peer = ChatPeer { user_id, name };
+    showChat();
     updateChatHeader();
 }
 
@@ -229,5 +247,9 @@ void Widget::keyReleaseEvent(QKeyEvent* key_event) {
         }
 
         return;
+    }
+
+    if (symbol_code == Qt::Key_Escape) {
+        showChat();
     }
 }
