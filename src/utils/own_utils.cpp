@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <sstream>
 #include <QApplication>
+#include <QDir>
 
 #include "../ui/sidebar/sidebar.h"
 #include "../utils/logger.h"
@@ -46,7 +47,7 @@ namespace Utils {
             curr_path = std::filesystem::current_path() / dir;
         } catch(const std::filesystem::filesystem_error& err) {
             logger->warning("Can't take path to application. Check rights");
-            curr_path = std::filesystem::path("/home") / dir; // TODO: Update also for win
+            curr_path = std::filesystem::path(QDir::homePath().toStdU16String()) / dir;
         }
 
         return curr_path;
