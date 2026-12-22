@@ -60,7 +60,6 @@ std::pair<std::filesystem::path, std::uintmax_t> Logger::GetLatestFileInfo() {
 
     for (const auto& entry : std::filesystem::directory_iterator(getLogPath())) {
         if (entry.is_regular_file()) {
-            // TODO: Why is it negative time?
             const auto write_time = entry.last_write_time();
             const auto time_since_epoch = write_time.time_since_epoch();
             const auto seconds_since_epoch = std::chrono::duration_cast<std::chrono::seconds>(time_since_epoch).count();
@@ -95,6 +94,7 @@ void Logger::writeInFile(const std::stringstream& log_message) {
 }
 
 void Logger::writeMessage(const std::stringstream& log_message) {
+    const std::lock_guard lock(m_mutex);
     std::cout << log_message.str() << std::endl;
 
     if (!std::filesystem::directory_entry(getLogPath()).is_directory()) {
